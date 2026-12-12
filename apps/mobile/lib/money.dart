@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 // Coins wallet, card checkout, coin spending, chat gifts, earnings/withdrawals, daily check-in and daily picks.
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
@@ -140,7 +141,7 @@ Future<RowData?> sendPriorityInterest(
           }));
 }
 
-/// Opens the provider's checkout. On the web the page returns to the wallet with ?payment=<id>.
+/// Opens the provider's checkout. On the web the page returns to the wallet with `?payment=ID`.
 Future<String?> startCheckout(
     BuildContext context, bool ar, RowData body, List providers) async {
   final options = <Map<String, String>>[];
