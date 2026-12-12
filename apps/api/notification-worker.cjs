@@ -80,7 +80,7 @@ async function eligibleUser(item){
  const [user]=await database`select p.id from public.profiles p
   where p.id=${item.user_id} and p.visible and p.suspended_at is null`;
  if(!user)return false;
- if((item.kind==='message'||item.kind==='match'||item.kind==='reminder')&&item.target_id){
+ if(['message','match','reminder','gift'].includes(item.kind)&&item.target_id){
   const [allowed]=await database`select c.id from public.conversations c
    join public.profiles a on a.id=c.member_a join public.profiles b on b.id=c.member_b
    where c.id=${item.target_id} and ${item.user_id} in (c.member_a,c.member_b)

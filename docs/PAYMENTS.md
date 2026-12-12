@@ -47,3 +47,17 @@ Apple and Google require their own in-app purchase system for digital goods such
 - Refunds through the provider (support can return coins with "Adjust a user's coins"; refund the card in the Stripe/HyperPay dashboard).
 - Automatic membership renewal (memberships are 30 days, bought again by the member).
 - HyperPay server-to-server webhooks (status is confirmed when the member returns; add the webhook if members often close the page before returning).
+
+## Gifts in chat and withdrawals
+- **Gifts** (default 🌹 5 JOD = 170 coins, 💐 10 JOD = 340 coins) can be sent inside a chat between matched members. They appear as a chat message.
+- **Only card-bought coins can pay for gifts.** The wallet tracks purchased coins separately, and ordinary spending uses free coins first. Coins from check-ins, memberships or support can never become cash.
+- **The platform keeps a 10% fee.** The receiver gets 90% of the gift value in JOD, held for **7 days** before it can be withdrawn.
+- **Withdrawals**:
+  - the member adds CliQ (alias or mobile), Zain Cash or Orange Money (mobile) in settings, then requests at least **10 JOD**
+  - only **verified** accounts can withdraw
+  - an open report against the member freezes withdrawals
+  - one pending request at a time
+  - the payout details are copied at request time, so later edits can't redirect money
+- **Staff pay by hand**: Admin → *Gifts & withdrawals* shows the queue with the account, name, verification status, how many people sent the member gifts, and open reports. Staff send the money and enter the transfer reference, or reject the request, which returns the amount.
+- **Admin settings**: on/off, fee %, hold days, minimum withdrawal, verified-only, and gift names, values and coin costs. A gift's coin cost can't be set below its value at the cheapest coin pack.
+- **Gifts are off by default.** Before turning them on, confirm with your legal and finance advisers that paying members out is allowed under your licences in Jordan (Central Bank of Jordan rules on payments and e-wallets), and update the terms, privacy policy and AML/KYC procedures. Apple and Google don't allow cashing out coins bought through their in-app purchase, so keep mobile coin purchases off or exclude those coins.

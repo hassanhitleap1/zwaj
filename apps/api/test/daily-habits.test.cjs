@@ -22,7 +22,7 @@ before(async()=>{
   pg=new PGlite();
   await pg.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;grant usage on schema auth to authenticated;`);
-  for(const f of ['202612120001_core.sql','202612120004_notifications_performance.sql','202612120006_coins_payments.sql','202612120007_daily_habits.sql'])
+  for(const f of ['202612120001_core.sql','202612120004_notifications_performance.sql','202612120006_coins_payments.sql','202612120007_daily_habits.sql','202612120008_gifts_withdrawals.sql'])
     await pg.exec(readFileSync('../../supabase/migrations/'+f,'utf8'));
   db=adapt(drizzle(pg));
   for(const u of [M,ADMIN,...W])await db.execute(sql`insert into auth.users values(${u}::uuid)`);

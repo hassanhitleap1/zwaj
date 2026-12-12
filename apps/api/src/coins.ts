@@ -7,6 +7,15 @@ import { performLike } from './discovery';
 
 export type CoinAction = 'priority_like' | 'extra_like' | 'boost' | 'reveal_likes_day';
 
+/** Locks the wallet row and returns total and purchased (card-bought) coins. */
+async function lockWallet(tx: any, userId: string) {
+  await tx.execute(sql`insert into public.coin_wallets(user_id) values(${userId}::uuid) on conflict (user_id) do nothing`);
+  const [w] = await tx.execute(sql`select balance,purchased_balance from public.coin_wallets where user_id=${userId}::uuid for update`);
+  return { balance: Number(w.balance), purchased: Number(w.purchased_balance) };
+}
+/** Free coins are used before purchased ones, so purchased coins stay available for gifts. */
+const purchasedPart = (w: { balance: number; purchased: number }, amount: number) => Math.max(0, amount - (w.balance - w.purchased));
+
 /**
  * Deducts the current cost of an action inside the caller's transaction.
  * requestId makes a retried request a no-op instead of a second charge.
@@ -14,22 +23,34 @@ export type CoinAction = 'priority_like' | 'extra_like' | 'boost' | 'reveal_like
 export async function spendCoins(tx: any, userId: string, action: CoinAction, requestId: string): Promise<number> {
   const [cost] = await tx.execute(sql`select cost from public.coin_costs where action=${action} and active`);
   if (!cost) throw new ForbiddenException('This option is not available right now');
-  await tx.execute(sql`insert into public.coin_wallets(user_id) values(${userId}::uuid) on conflict (user_id) do nothing`);
-  const [wallet] = await tx.execute(sql`select balance from public.coin_wallets where user_id=${userId}::uuid for update`);
-  if (Number(wallet.balance) < Number(cost.cost))
-    throw new HttpException({ message: 'Not enough coins', needed: Number(cost.cost), balance: Number(wallet.balance) }, HttpStatus.PAYMENT_REQUIRED);
-  const [row] = await tx.execute(sql`insert into public.coin_ledger(user_id,delta,reason,ref,detail)
-    values(${userId}::uuid,${-Number(cost.cost)},'spend',${requestId},${action})
+  const amount = Number(cost.cost);
+  const wallet = await lockWallet(tx, userId);
+  if (wallet.balance < amount)
+    throw new HttpException({ message: 'Not enough coins', needed: amount, balance: wallet.balance }, HttpStatus.PAYMENT_REQUIRED);
+  const [row] = await tx.execute(sql`insert into public.coin_ledger(user_id,delta,purchased_delta,reason,ref,detail)
+    values(${userId}::uuid,${-amount},${-purchasedPart(wallet, amount)},'spend',${requestId},${action})
     on conflict (user_id,reason,ref) do nothing returning id`);
   if (!row) throw new ConflictException('This request was already processed');
-  return Number(cost.cost);
+  return amount;
 }
 
-/** Adds coins once per (reason, ref). Returns false if that grant was already made. */
+/** Gifts can become withdrawable money, so they are paid only with card-bought coins. */
+export async function spendPurchasedCoins(tx: any, userId: string, amount: number, ref: string, detail: string) {
+  const wallet = await lockWallet(tx, userId);
+  if (wallet.purchased < amount)
+    throw new HttpException({ message: 'Gifts need purchased coins', needed: amount, purchasedBalance: wallet.purchased }, HttpStatus.PAYMENT_REQUIRED);
+  const [row] = await tx.execute(sql`insert into public.coin_ledger(user_id,delta,purchased_delta,reason,ref,detail)
+    values(${userId}::uuid,${-amount},${-amount},'gift',${ref},${detail}) on conflict (user_id,reason,ref) do nothing returning id`);
+  if (!row) throw new ConflictException('This request was already processed');
+}
+
+/** Adds (or for admin adjustments, removes) coins once per (reason, ref). Returns false if already applied. */
 export async function grantCoins(tx: any, userId: string, amount: number, reason: 'purchase' | 'plan_grant' | 'checkin' | 'admin_adjust' | 'refund', ref: string, detail = '', actorId: string | null = null): Promise<boolean> {
   if (amount === 0) return false;
-  const [row] = await tx.execute(sql`insert into public.coin_ledger(user_id,delta,reason,ref,detail,actor_id)
-    values(${userId}::uuid,${amount},${reason},${ref},${detail},${actorId}::uuid)
+  let purchasedDelta = reason === 'purchase' && amount > 0 ? amount : 0;
+  if (amount < 0) purchasedDelta = -purchasedPart(await lockWallet(tx, userId), -amount);
+  const [row] = await tx.execute(sql`insert into public.coin_ledger(user_id,delta,purchased_delta,reason,ref,detail,actor_id)
+    values(${userId}::uuid,${amount},${purchasedDelta},${reason},${ref},${detail},${actorId}::uuid)
     on conflict (user_id,reason,ref) do nothing returning id`);
   return Boolean(row);
 }
@@ -43,10 +64,10 @@ export class CoinsController {
 
   @Get('wallet') async wallet(@UserId() userId: string) {
     const db: any = this.database.db;
-    const [wallet] = await db.execute(sql`select balance from public.coin_wallets where user_id=${userId}::uuid`);
+    const [wallet] = await db.execute(sql`select balance,purchased_balance from public.coin_wallets where user_id=${userId}::uuid`);
     const history = await db.execute(sql`select id,delta,reason,detail,created_at from public.coin_ledger where user_id=${userId}::uuid order by created_at desc,id desc limit 50`);
     const costs = await db.execute(sql`select action,cost from public.coin_costs where active order by cost`);
-    return { balance: Number(wallet?.balance ?? 0), history, costs };
+    return { balance: Number(wallet?.balance ?? 0), purchasedBalance: Number(wallet?.purchased_balance ?? 0), history, costs };
   }
 
   @Get('store') async store(@UserId() userId: string) {
