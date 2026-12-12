@@ -19,8 +19,8 @@ const preferencesSchema=z.object({
  subscriptions:z.boolean(),
  marketing:z.boolean(),
  showPrivatePreview:z.boolean(),
- quietHoursStart:z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/).nullable(),
- quietHoursEnd:z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/).nullable(),
+ quietHoursStart:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
+ quietHoursEnd:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
  timezone:z.string().trim().min(3).max(80).refine(value=>{try{new Intl.DateTimeFormat('en-US',{timeZone:value});return true;}catch{return false;}},'Invalid IANA timezone')
 }).strict().refine(p=>(p.quietHoursStart===null)===(p.quietHoursEnd===null),{
  message:'Quiet hour start and end must both be set or both be null'

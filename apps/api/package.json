@@ -7,7 +7,8 @@
     "start": "node dist/main.js",
     "dev": "tsc-watch --onSuccess \"node dist/main.js\"",
     "test": "npm run build && node --test test/*.test.cjs",
-    "worker:notifications": "node notification-worker.cjs"
+    "worker:notifications": "node notification-worker.cjs",
+    "bench:discovery": "npm run build && node bench/discovery.bench.cjs"
   },
   "engines": {
     "node": ">=22"

@@ -24,8 +24,11 @@ export class DiscoveryController {
       join public.profiles me on me.id=${userId}::uuid
       left join public.preferences mine on mine.user_id=me.id
       left join public.preferences theirs on theirs.user_id=p.id
-      where p.id<>me.id and p.visible and p.suspended_at is null and p.gender<>me.gender
-        and extract(year from age(p.birth_date)) between coalesce(mine.min_age,18) and coalesce(mine.max_age,65)
+      where p.id<>me.id and p.visible and p.suspended_at is null
+        -- Equality and birth-date ranges (not "<>" or age()) let profiles_discovery_idx narrow the scan.
+        and p.gender=(case me.gender when 'male' then 'female' else 'male' end)
+        and p.birth_date<=(current_date-make_interval(years=>coalesce(mine.min_age,18)))::date
+        and p.birth_date>(current_date-make_interval(years=>coalesce(mine.max_age,65)+1))::date
         and extract(year from age(me.birth_date)) between coalesce(theirs.min_age,18) and coalesce(theirs.max_age,65)
         and (coalesce(cardinality(mine.countries),0)=0 or p.country=any(mine.countries))
         and (coalesce(cardinality(theirs.countries),0)=0 or me.country=any(theirs.countries))
@@ -38,15 +41,21 @@ export class DiscoveryController {
   @Get('likes') async received(@UserId() userId:string){
     await this.database.active(userId);
     const [ent]=await this.database.db.execute(entitlementQuery(userId));
-    const rows=await this.database.db.execute(sql`
-      select p.id,p.display_name,p.country,p.city,extract(year from age(p.birth_date))::int as age,(p.verified_at is not null) verified,l.created_at
-      from public.likes l join public.profiles p on p.id=l.sender_id
+    const visibleLikes=sql`from public.likes l join public.profiles p on p.id=l.sender_id
       where l.receiver_id=${userId}::uuid and p.visible and p.suspended_at is null
-        and not exists(select 1 from public.blocks b where (b.blocker_id=l.sender_id and b.blocked_id=l.receiver_id) or (b.blocker_id=l.receiver_id and b.blocked_id=l.sender_id))
+        and not exists(select 1 from public.blocks b where (b.blocker_id=l.sender_id and b.blocked_id=l.receiver_id) or (b.blocker_id=l.receiver_id and b.blocked_id=l.sender_id))`;
+    if(!ent.reveal_likes){
+      // Locked plans only see the count: never load identities that will not be shown.
+      const [count]=await this.database.db.execute(sql`select count(*)::int as count ${visibleLikes}`);
+      return {count:count.count,locked:true,people:[]};
+    }
+    // One query: the window count is computed over all matching likes before LIMIT applies.
+    const rows=await this.database.db.execute(sql`
+      select p.id,p.display_name,p.country,p.city,extract(year from age(p.birth_date))::int as age,(p.verified_at is not null) verified,l.created_at,
+        count(*) over()::int as total ${visibleLikes}
       order by l.created_at desc limit 100`);
-    const [count]=await this.database.db.execute(sql`select count(*)::int as count from public.likes l join public.profiles p on p.id=l.sender_id
-      where l.receiver_id=${userId}::uuid and p.visible and p.suspended_at is null and not exists(select 1 from public.blocks b where (b.blocker_id=l.sender_id and b.blocked_id=l.receiver_id) or (b.blocker_id=l.receiver_id and b.blocked_id=l.sender_id))`);
-    return {count:count.count,locked:!ent.reveal_likes,people:ent.reveal_likes?rows:[]};
+    const total=rows.length?Number(rows[0].total):0;
+    return {count:total,locked:false,people:rows.map(({total:_,...person}:any)=>person)};
   }
   @Post('likes') async like(@UserId() userId:string,@Body() raw:unknown){
     const {targetId}=parse(z.object({targetId:uuid}).strict(),raw);

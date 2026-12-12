@@ -19,13 +19,16 @@ before(async()=>{
  await pg.exec(readFileSync('../../supabase/migrations/202612120004_notifications_performance.sql','utf8'));
  db=adapt(drizzle(pg));
  await db.execute(sql`insert into auth.users(id) values (${A}::uuid),(${B}::uuid)`);
+ // notifications.user_id references profiles, so the test users need profiles.
+ await db.execute(sql`insert into public.profiles(id,display_name,birth_date,gender,country,city) values
+  (${A}::uuid,'Test A','1995-01-01','male','JO','Amman'),(${B}::uuid,'Test B','1996-01-01','female','JO','Amman')`);
  controller=new NotificationSettingsController({db});
 });
 after(async()=>pg?.close());
 test('notification preferences default to private marketing-off settings',async()=>{
  const p=await controller.preferences(A);
  assert.equal(p.marketing,false);
- assert.equal(p.show_private_preview,false);
+ assert.equal(p.showPrivatePreview,false);
  assert.equal(p.messages,true);
 });
 test('notification preference update validates quiet hours',async()=>{
