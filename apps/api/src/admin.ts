@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthGuard, UserId, parse, uuid } from './common';
 import { Database } from './database';
+import { grantCoins } from './coins';
 @Controller('admin')
 @UseGuards(AuthGuard)
 export class AdminController {
@@ -59,7 +60,9 @@ export class AdminController {
         await tx.execute(sql`update public.subscription_requests set status='approved',payment_reference=${p.paymentReference},resolved_at=now() where id=${p.requestId}::uuid`);
         // MVP: a newly approved plan replaces the current plan for a fresh 30-day period.
         await tx.execute(sql`update public.subscriptions set revoked_at=now() where user_id=${request.user_id}::uuid and revoked_at is null and ends_at>now()`);
-        await tx.execute(sql`insert into public.subscriptions(user_id,plan_id,request_id,ends_at) values(${request.user_id}::uuid,${request.plan_id},${p.requestId}::uuid,now()+interval '30 days')`);
+        const [sub]=await tx.execute(sql`insert into public.subscriptions(user_id,plan_id,request_id,ends_at) values(${request.user_id}::uuid,${request.plan_id},${p.requestId}::uuid,now()+interval '30 days') returning id`);
+        const [plan]=await tx.execute(sql`select monthly_coins from public.plans where id=${request.plan_id}`);
+        await grantCoins(tx,String(request.user_id),Number(plan.monthly_coins),'plan_grant',String(sub.id),String(request.plan_id));
       } else await tx.execute(sql`update public.subscription_requests set status='rejected',resolved_at=now() where id=${p.requestId}::uuid`);
       await tx.execute(sql`insert into public.audit_logs(actor_id,action,target_id) values(${userId}::uuid,${'subscription:'+p.decision},${p.requestId}::uuid)`);
       await tx.execute(sql`insert into public.notifications(user_id,kind) values(${request.user_id}::uuid,'subscription')`);
