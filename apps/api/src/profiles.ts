@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Put, UseGuards, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Body, Controller, Get, Put, Post, UseGuards, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthGuard, UserId, parse, country, dob } from './common';
@@ -39,6 +39,13 @@ export class ProfileController {
     if(!profile) throw new ForbiddenException('Suspended account or identity field change requires support');
     await this.database.db.execute(sql`insert into public.preferences(user_id) values(${userId}::uuid) on conflict do nothing`);
     return {profile};
+  }
+  @Post('photo-visibility') async photoVisibility(@UserId() userId:string,@Body() raw:unknown){
+    const {visibility}=parse(z.object({visibility:z.enum(['private','matches'])}).strict(),raw);
+    const [profile]=await this.database.db.execute(sql`update public.profiles set photo_visibility=${visibility},updated_at=now()
+      where id=${userId}::uuid and suspended_at is null returning photo_visibility`);
+    if(!profile) throw new ForbiddenException('Profile unavailable');
+    return profile;
   }
   @Put('preferences') async preferences(@UserId() userId:string,@Body() raw:unknown){
     await this.database.active(userId);

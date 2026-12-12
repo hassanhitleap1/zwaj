@@ -10,6 +10,7 @@ Prefix: `/api/v1`. Send `Authorization: Bearer <Supabase access token>` except h
 |---|---|---|
 | GET | /health | Liveness |
 | GET / PUT | /profiles/me | Profile/onboarding |
+| POST | /profiles/photo-visibility | Private or mutual-match-only avatar access |
 | PUT | /profiles/preferences | Age/country filters |
 | GET | /discovery/recommendations?limit=10 | Reciprocal discovery |
 | GET / POST | /discovery/likes | Interest count or send actual interest |
@@ -33,6 +34,12 @@ Prefix: `/api/v1`. Send `Authorization: Bearer <Supabase access token>` except h
 | POST | /admin/report/review | Resolve/dismiss/suspend |
 
 Example send body: `{"content":"Hello","clientMessageId":"11111111-1111-4111-8111-111111111111"}`. Retry the same clientMessageId after uncertain delivery. History sorted newest first; use both `before` (ISO timestamp with offset) and `beforeId` (last message UUID) for older pages. On reconnect re-fetch recent history; merge by id.
+
+### Private photos
+The separate private Storage bucket limits size to 5 MiB and MIME type to JPEG. Its RLS permits upload at the authenticated owner's exact path, and reads only by the owner or mutual matches when the owner explicitly enabled sharing. Flutter normalizes photos and strips EXIF by re-encoding. Existing downloaded images cannot be revoked remotely. Before launch, add server-side byte/type validation and photo moderation; avoid treating client-side sanitation as a security boundary.
+
+### Admin UI
+The Nuxt dashboard uses a normal Supabase JWT and every administrative action is authorized by the API. It shows database-backed numbers grouped by currency, not fabricated metrics. Follow the root README for setup. Keep admin accounts separate and require stronger authentication before production.
 
 ### Hosted Supabase
 Create a project, use Supabase CLI `supabase link --project-ref YOUR_PROJECT_REF` and `supabase db push` after reviewing the migration. Use the project URL and public publishable/anon key in Flutter and the API. Set `DATABASE_URL` to a secure database connection; `DATABASE_SSL=true` for hosted use. Do not place database passwords or service-role keys in the client. The server DB role needs access to application tables; in production provision a dedicated least-privilege role, restrict access by network and rotate credentials. Supabase Auth is the JWT issuer; NestJS uses Auth getUser to validate tokens (server-side remote verification). Do not trust JWT claims obtained by decoding without verification.

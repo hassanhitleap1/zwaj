@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'api.dart';
+import 'photos.dart';
 import 'main.dart';
 
 String tr(bool ar, String a, String e) => ar ? a : e;
@@ -977,6 +978,14 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
         appBar:
             AppBar(title: Text(s(widget.conversation['peer_name'])), actions: [
+          IconButton(
+              tooltip: tr(ar, 'الصورة الشخصية', 'Profile photo'),
+              onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => MatchedPhotoScreen(
+                          ar: ar, peerId: s(widget.conversation['peer_id'])))),
+              icon: const Icon(Icons.image_outlined)),
           IconButton(onPressed: loadLatest, icon: const Icon(Icons.refresh)),
           IconButton(
               onPressed: () => safetyMenu(
@@ -1108,6 +1117,14 @@ class AccountScreen extends StatelessWidget {
                           ar: ar,
                           data: Map<String, dynamic>.from(
                               data['preferences'] ?? {})))))),
+      Card(
+          child: ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: Text(tr(ar, 'الصورة والخصوصية', 'Photo privacy')),
+              onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => ProfilePhotoScreen(ar: ar))))),
       Card(
           child: ListTile(
               leading: const Icon(Icons.verified_outlined),

@@ -27,8 +27,15 @@ before(async()=>{
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     grant usage on schema auth to authenticated;
+    create schema storage;
+    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);
+    create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to authenticated;
+    grant select,insert,update,delete on storage.objects to authenticated;
   `);
   await pg.exec(readFileSync('../../supabase/migrations/202612120001_core.sql','utf8'));
+  await pg.exec(readFileSync('../../supabase/migrations/202612120002_private_photos.sql','utf8'));
   db=adapt(drizzle(pg));
   for(const id of [A,B,C,ADMIN])await db.execute(sql`insert into auth.users values(${id}::uuid)`);
   await db.execute(sql`insert into public.admins values(${ADMIN}::uuid)`);
@@ -67,6 +74,22 @@ test('chat membership, idempotency, unread count and durable read receipt',async
   await chat.read(B,conversationId);
   assert.equal((await chat.conversations(B))[0].unread_count,0);
 });
+test('private photos require owner or explicit mutual-match permission',async()=>{
+  await pg.exec('set role authenticated');
+  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[A]);
+  await pg.query("insert into storage.objects(bucket_id,name) values('profile-photos',$1)",[A+'/avatar.jpg']);
+  await assert.rejects(()=>pg.query("insert into storage.objects(bucket_id,name) values('profile-photos',$1)",[B+'/avatar.jpg']),/row-level security/);
+  assert.equal((await pg.query("select id from storage.objects")).rows.length,1);
+  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[B]);
+  assert.equal((await pg.query("select id from storage.objects")).rows.length,0);
+  await pg.exec('reset role');
+  await profiles.photoVisibility(A,{visibility:'matches'});
+  await pg.exec('set role authenticated');
+  assert.equal((await pg.query("select id from storage.objects")).rows.length,1);
+  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[C]);
+  assert.equal((await pg.query("select id from storage.objects")).rows.length,0);
+  await pg.exec('reset role');
+});
 test('RLS prevents outsider read and all direct writes; block revokes chat access',async()=>{
   await pg.exec("set role authenticated");
   await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[C]);
@@ -80,6 +103,8 @@ test('RLS prevents outsider read and all direct writes; block revokes chat acces
   await pg.exec('set role authenticated');
   await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[A]);
   assert.equal((await pg.query('select id from public.messages')).rows.length,0);
+  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[B]);
+  assert.equal((await pg.query("select id from storage.objects")).rows.length,0);
   await pg.exec('reset role');
 });
 test('plans, manual review, no payment self-grant, boosts and audit',async()=>{

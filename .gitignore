@@ -19,3 +19,5 @@ supabase/.temp/
 supabase/.branches/
 .idea/
 *.iml
+.nuxt/
+.output/

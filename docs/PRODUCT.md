@@ -8,7 +8,7 @@
 - Discover: reciprocal age and country filters, no blocked, hidden or suspended accounts. Score = 60 when hard filters pass, +15 same country, +10 same city, +5 per shared interest capped at 15. It is an explainable recommendation heuristic, **not a scientifically validated probability of successful marriage**. An active paid boost moves an otherwise eligible profile up.
 - Likes: real count free, identity reveal on paid plans; meaningful free match and chat for all.
 - Chat: only after mutual interest, verified JWT, membership and block checks. Realtime INSERT, history pagination, client idempotency, read receipt. No anonymous or unsolicited direct messages.
-- Account: hide from discovery and chat, edit profile, preference filters, manual verification request, membership, boost, sign out.
+- Account: hide from discovery and chat, edit profile, preference filters, private avatar upload and explicit match-only sharing, manual verification request, membership, boost, sign out.
 - Trust: report and block are free for everyone. Staff reviews independently verify identity; never sell a badge or claim verification before review.
 
 ## Monetization (experimental prices)
@@ -26,8 +26,8 @@ Financial example (assumption, not forecast): 10,000 monthly active users x 5% p
 
 ## Roadmap
 1. Foundation: auth, profile, recommendations, real chat, basic trust workflow, subscriptions/entitlements.
-2. Production readiness: verified payment gateway and app-store purchase validation, private photo upload/sharing, identity verification, abuse/rate control, deletion/export, push notifications, legal/privacy review, observability and backup/restore drill.
-3. Growth: admin web UI, deeper analytics/attribution, optional private Presence/Broadcast typing, family mode with both users' consent, compatibility questionnaire, paid concierge, search and localization.
+2. Production readiness: verified payment gateway and app-store purchase validation, production photo moderation and identity verification, abuse/rate control, deletion/export, push notifications, legal/privacy review, observability and backup/restore drill.
+3. Growth: deeper admin analytics/attribution, optional private Presence/Broadcast typing, family mode with both users' consent, compatibility questionnaire, paid concierge, search and localization.
 4. Scale only on measured bottlenecks: Redis shared throttling and BullMQ, optimized queries/indexes, Realtime Broadcast or dedicated gateway, worker separation.
 
 Do not implement private photo discovery, contacts, location precision, fabricated profiles or automated "compatibility" judgments without explicit consent and a threat model.
