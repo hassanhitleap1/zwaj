@@ -1,0 +1,54 @@
+# Development and deployment
+
+## Architecture
+Flutter -> Supabase Auth (access/refresh session) -> bearer JWT -> NestJS/Fastify API -> Drizzle/postgres-js -> Supabase PostgreSQL. For chat updates Flutter subscribes to Supabase Realtime Postgres Changes; authenticated clients can SELECT only message rows authorized by the RLS policy. All writes and business logic go through API. There is one database, not MongoDB or a second PostgreSQL service.
+
+### API endpoints
+Prefix: `/api/v1`. Send `Authorization: Bearer <Supabase access token>` except health.
+
+| Method | Path | What |
+|---|---|---|
+| GET | /health | Liveness |
+| GET / PUT | /profiles/me | Profile/onboarding |
+| PUT | /profiles/preferences | Age/country filters |
+| GET | /discovery/recommendations?limit=10 | Reciprocal discovery |
+| GET / POST | /discovery/likes | Interest count or send actual interest |
+| POST | /discovery/boost | Consume member boost |
+| GET | /chat/conversations | Existing matches |
+| GET / POST | /chat/conversations/:id/messages | History or idempotent send |
+| POST | /chat/conversations/:id/read | Mark as read |
+| GET | /subscriptions/plans?country=JO | Region plan prices |
+| GET | /subscriptions/me | Entitlements and requests |
+| POST | /subscriptions/requests | Request, not a charge |
+| POST | /subscriptions/requests/cancel | Cancel pending request |
+| POST | /trust/block | Block profile |
+| POST | /trust/report | Report profile |
+| GET / POST | /trust/verification | Status/request review |
+| GET | /trust/notifications | Real in-app notifications |
+| POST | /trust/notifications/read | Mark notification read |
+| GET | /admin/dashboard | Admin-only KPIs |
+| GET | /admin/reviews | Admin-only review queues |
+| POST | /admin/verification/review | Admin decision |
+| POST | /admin/subscription/review | Verified external payment or rejection |
+| POST | /admin/report/review | Resolve/dismiss/suspend |
+
+Example send body: `{"content":"Hello","clientMessageId":"11111111-1111-4111-8111-111111111111"}`. Retry the same clientMessageId after uncertain delivery. History sorted newest first; use both `before` (ISO timestamp with offset) and `beforeId` (last message UUID) for older pages. On reconnect re-fetch recent history; merge by id.
+
+### Hosted Supabase
+Create a project, use Supabase CLI `supabase link --project-ref YOUR_PROJECT_REF` and `supabase db push` after reviewing the migration. Use the project URL and public publishable/anon key in Flutter and the API. Set `DATABASE_URL` to a secure database connection; `DATABASE_SSL=true` for hosted use. Do not place database passwords or service-role keys in the client. The server DB role needs access to application tables; in production provision a dedicated least-privilege role, restrict access by network and rotate credentials. Supabase Auth is the JWT issuer; NestJS uses Auth getUser to validate tokens (server-side remote verification). Do not trust JWT claims obtained by decoding without verification.
+
+First admin: create a real verified Supabase Auth account; from the project SQL editor, using its exact UUID:
+```sql
+insert into public.admins(user_id) values ('ADMIN_AUTH_UUID');
+```
+Only a trusted operator can assign admins. Approve verification after independently reviewing identity/age; do not request identity papers in chat. Approve subscription only after matching externally verified payment amount, currency and reference. No automatic recurring payments are enabled.
+
+### Hostinger VPS
+Use Linux VPS, not shared hosting. Install Docker or Node.js 22+; build API image from apps/api. Run privately, terminate TLS at Nginx, and configure CORS_ORIGINS only for the expected web domains if adding a web frontend. Keep environment secrets outside Git. Configure firewall, TLS, health checks, restart policy, monitoring, DB backup and restore. Do not expose Postgres to the public internet.
+
+### Pre-production gates
+- Two real test accounts: sign-up, confirmation, match, messages on both devices, reconnect, paging, reports, block, suspended-account rejection.
+- Test Auth and RLS using real Supabase project, not just PGlite.
+- Provider checkout, signed webhooks, payment reconciliation/refunds and entitlement rules.
+- Age and identity review workflow, consent/privacy terms, data deletion/export, support/moderation coverage.
+- Limit sensitive logs, run load/security testing and check App Store/Google Play billing and dating-category requirements before release.
