@@ -1,0 +1,17 @@
+export default defineNuxtConfig({
+  ssr: true,
+  devtools: { enabled: false },
+  css: ['~/assets/main.css'],
+  runtimeConfig: {
+    public: {
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3002',
+      apiUrl: process.env.NUXT_PUBLIC_API_URL || 'http://localhost:3000',
+      registerUrl: process.env.NUXT_PUBLIC_REGISTER_URL || ''
+    }
+  },
+  app: { head: { htmlAttrs: { lang: 'ar', dir: 'rtl' }, link: [
+    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+    { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;700&display=swap' }
+  ] } }
+});
