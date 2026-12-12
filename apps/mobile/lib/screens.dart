@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'api.dart';
 import 'photos.dart';
 import 'main.dart';
+import 'money.dart';
 
 String tr(bool ar, String a, String e) => ar ? a : e;
 String s(dynamic value) => value?.toString() ?? '';
@@ -419,6 +420,18 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int index = 0;
   @override
+  void initState() {
+    super.initState();
+    final paymentId = Uri.base.queryParameters['payment'];
+    if (paymentId != null && paymentId.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => WalletScreen(ar: widget.ar, paymentId: paymentId)));
+      });
+    }
+  }
+  @override
   Widget build(BuildContext context) {
     final ar = widget.ar,
         profile = Map<String, dynamic>.from(widget.data['profile']);
@@ -590,7 +603,9 @@ class DiscoverScreen extends StatelessWidget {
                               'Based on mutual preferences. Start a conversation when interest is mutual.'),
                           style: const TextStyle(color: Colors.white70))
                     ])),
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
+            TodayCard(ar: ar),
+            const SizedBox(height: 6),
             Row(children: [
               Expanded(child: title(ar, 'اكتشف اليوم', 'Discover today')),
               IconButton(onPressed: reload, icon: const Icon(Icons.refresh))
@@ -673,18 +688,16 @@ class DiscoverScreen extends StatelessWidget {
                                 Chip(label: Text(s(v)))
                             ]),
                             const SizedBox(height: 12),
-                            SizedBox(
-                                width: double.infinity,
-                                child: FilledButton.icon(
-                                    icon: const Icon(Icons.favorite_border),
-                                    label: Text(tr(
-                                        ar, 'أبدي اهتماماً', 'Show interest')),
-                                    onPressed: () async {
-                                      try {
-                                        final result = await Api.post(
-                                            '/discovery/likes',
-                                            {'targetId': p['id']});
-                                        if (context.mounted) {
+                            Row(children: [
+                              Expanded(
+                                  child: FilledButton.icon(
+                                      icon: const Icon(Icons.favorite_border),
+                                      label: Text(tr(
+                                          ar, 'أبدي اهتماماً', 'Show interest')),
+                                      onPressed: () async {
+                                        final result = await likeWithCoinsFallback(
+                                            context, ar, s(p['id']));
+                                        if (result != null && context.mounted) {
                                           notice(
                                               context,
                                               result['matched'] == true
@@ -696,12 +709,26 @@ class DiscoverScreen extends StatelessWidget {
                                                       'Interest sent'));
                                           reload();
                                         }
-                                      } catch (e) {
-                                        if (context.mounted) {
-                                          notice(context, e.toString());
+                                      })),
+                              const SizedBox(width: 8),
+                              Tooltip(
+                                  message: tr(ar, 'اهتمام مميز مع رسالة',
+                                      'Priority interest with a note'),
+                                  child: OutlinedButton(
+                                      onPressed: () async {
+                                        final result = await sendPriorityInterest(
+                                            context, ar, s(p['id']));
+                                        if (result != null && context.mounted) {
+                                          notice(
+                                              context,
+                                              tr(ar, 'تم إرسال اهتمامك المميز',
+                                                  'Priority interest sent'));
+                                          reload();
                                         }
-                                      }
-                                    }))
+                                      },
+                                      child: const Icon(Icons.star_outline,
+                                          color: gold)))
+                            ])
                           ])))
           ])));
 }
@@ -739,19 +766,44 @@ class LikesScreen extends StatelessWidget {
                         Text(tr(ar, 'اعرف من أبدى اهتماماً بك مع بريميوم',
                             'See who liked you with Premium')),
                         const SizedBox(height: 12),
+                        if ((data['priorityCount'] ?? 0) > 0)
+                          Text(tr(ar, 'منها ${data['priorityCount']} اهتمام مميز',
+                              '${data['priorityCount']} of them are priority')),
+                        const SizedBox(height: 12),
                         FilledButton(
                             onPressed: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                     builder: (_) => PlansScreen(ar: ar))),
                             child: Text(
-                                tr(ar, 'استعرض الاشتراكات', 'Explore plans')))
+                                tr(ar, 'استعرض الاشتراكات', 'Explore plans'))),
+                        TextButton.icon(
+                            icon: const Icon(Icons.toll, color: gold),
+                            onPressed: () async {
+                              final r = await spendWithConfirm(
+                                  context,
+                                  ar,
+                                  'reveal_likes_day',
+                                  'اعرف من أبدى اهتماماً لمدة يوم؟',
+                                  'See who liked you for a day?',
+                                  () => Api.post('/coins/reveal-likes',
+                                      {'requestId': newRequestId()}));
+                              if (r != null) reload();
+                            },
+                            label: Text(tr(ar, 'أو اكشفهم ليوم بالعملات',
+                                'Or reveal for a day with coins')))
                       ]))),
             for (final p in data['people'] as List? ?? [])
               Card(
                   child: ListTile(
+                      leading: p['priority'] == true
+                          ? const Icon(Icons.star, color: gold)
+                          : null,
                       title: Text('${p['display_name']} · ${p['age']}'),
-                      subtitle: Text('${p['city']}'),
+                      subtitle: Text(s(p['note']).isEmpty
+                          ? '${p['city']}'
+                          : '${p['city']}\n“${p['note']}”'),
+                      isThreeLine: s(p['note']).isNotEmpty,
                       trailing: IconButton(
                           icon: const Icon(Icons.favorite_border),
                           onPressed: () async {
@@ -1002,8 +1054,8 @@ class _ChatScreenState extends State<ChatScreen> {
               padding: const EdgeInsets.all(10),
               width: double.infinity,
               child: Text(
-                  tr(ar, 'حافظ على خصوصيتك. لا ترسل المال أو بيانات حساسة.',
-                      'Protect your privacy. Never send money or sensitive information.'),
+                  tr(ar, 'حافظ على خصوصيتك. لا ترسل المال خارج التطبيق ولا تشارك بيانات حساسة.',
+                      'Protect your privacy. Never send money outside the app or share sensitive information.'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 12))),
           if (error != null)
@@ -1027,7 +1079,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                   child: Text(
                                       tr(ar, 'رسائل أقدم', 'Older messages')));
                             }
-                            final m = rows[i], mine = m['sender_id'] == myId;
+                            final m = rows[i],
+                                mine = m['sender_id'] == myId,
+                                gift = m['gift_id'] != null;
                             return Align(
                                 alignment: mine
                                     ? AlignmentDirectional.centerEnd
@@ -1042,18 +1096,40 @@ class _ChatScreenState extends State<ChatScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 15, vertical: 12),
                                     decoration: BoxDecoration(
-                                        color: mine ? emerald : Colors.white,
+                                        color: gift
+                                            ? const Color(0xFFF6EBD3)
+                                            : mine
+                                                ? emerald
+                                                : Colors.white,
+                                        border: gift
+                                            ? Border.all(color: gold)
+                                            : null,
                                         borderRadius:
                                             BorderRadius.circular(17)),
                                     child: Text(s(m['content']),
                                         style: TextStyle(
-                                            color: mine
-                                                ? Colors.white
-                                                : Colors.black87))));
+                                            fontSize: gift ? 17 : null,
+                                            fontWeight:
+                                                gift ? FontWeight.bold : null,
+                                            color: gift
+                                                ? emerald
+                                                : mine
+                                                    ? Colors.white
+                                                    : Colors.black87))));
                           })),
           Padding(
               padding: const EdgeInsets.all(10),
               child: Row(children: [
+                IconButton(
+                    tooltip: tr(ar, 'إرسال هدية', 'Send a gift'),
+                    onPressed: error != null
+                        ? null
+                        : () async {
+                            if (await showGiftSheet(context, ar, cid)) {
+                              loadLatest();
+                            }
+                          },
+                    icon: const Icon(Icons.card_giftcard, color: gold)),
                 Expanded(
                     child: TextField(
                         controller: controller,
@@ -1142,6 +1218,18 @@ class AccountScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (_) => PlansScreen(ar: ar))))),
       Card(
           child: ListTile(
+              leading: const Icon(Icons.toll, color: gold),
+              title: Text(tr(ar, 'محفظة العملات', 'Coins wallet')),
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => WalletScreen(ar: ar))))),
+      Card(
+          child: ListTile(
+              leading: const Icon(Icons.card_giftcard, color: gold),
+              title: Text(tr(ar, 'أرباح الهدايا والسحب', 'Gift earnings and withdrawals')),
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => EarningsScreen(ar: ar))))),
+      Card(
+          child: ListTile(
               leading: const Icon(Icons.rocket_launch_outlined, color: gold),
               title: Text(tr(ar, 'تعزيز الظهور لمدة 30 دقيقة',
                   'Boost visibility for 30 minutes')),
@@ -1153,7 +1241,24 @@ class AccountScreen extends StatelessWidget {
                         context, tr(ar, 'تم تفعيل التعزيز', 'Boost activated'));
                   }
                 } catch (e) {
-                  if (context.mounted) notice(context, e.toString());
+                  if (!context.mounted) return;
+                  // No membership boosts left: offer one with coins.
+                  if (e is ApiException && e.status == 403) {
+                    final r = await spendWithConfirm(
+                        context,
+                        ar,
+                        'boost',
+                        'تعزيز الظهور بالعملات؟',
+                        'Boost with coins?',
+                        () => Api.post(
+                            '/coins/boost', {'requestId': newRequestId()}));
+                    if (r != null && context.mounted) {
+                      notice(context,
+                          tr(ar, 'تم تفعيل التعزيز', 'Boost activated'));
+                    }
+                  } else {
+                    notice(context, e.toString());
+                  }
                 }
               })),
       const SizedBox(height: 20),
@@ -1270,7 +1375,13 @@ class PlansScreen extends StatelessWidget {
     final country = s(profile['profile']['country']);
     final plans = await Api.list('/subscriptions/plans?country=$country');
     final me = await Api.get('/subscriptions/me');
-    return {'plans': plans, ...me};
+    final store = await Api.get('/coins/store');
+    final canPay = platformName() == 'web' || store['mobilePurchasesEnabled'] == true;
+    return {
+      'plans': plans,
+      ...me,
+      'providers': canPay ? (store['providers'] as List? ?? []) : []
+    };
   }
 
   @override
@@ -1347,7 +1458,18 @@ class PlansScreen extends StatelessWidget {
                                             }
                                           },
                                           child: Text(tr(ar, 'طلب الاشتراك',
-                                              'Request membership'))))
+                                              'Request membership')))),
+                                if (p['id'] != 'free' &&
+                                    (data['providers'] as List? ?? []).isNotEmpty)
+                                  TextButton.icon(
+                                      icon: const Icon(Icons.credit_card),
+                                      onPressed: () => startCheckout(
+                                          context,
+                                          ar,
+                                          {'kind': 'plan', 'planId': p['id']},
+                                          data['providers'] as List),
+                                      label: Text(tr(ar, 'الدفع بالبطاقة',
+                                          'Pay by card')))
                               ]))),
                 title(ar, 'طلباتك', 'Your requests'),
                 for (final r in data['requests'] as List? ?? [])

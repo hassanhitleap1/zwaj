@@ -1,0 +1,14 @@
+{
+  "name": "سَكَن | SAKAN",
+  "short_name": "SAKAN",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FAF8F3",
+  "theme_color": "#123F35",
+  "description": "Serious relationships for marriage, with privacy and respect.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

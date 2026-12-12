@@ -34,6 +34,8 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      # The same Flutter app runs on the web: sign up, log in, discover, chat, coins, gifts.
+      - run: flutter build web --release --dart-define=API_URL=https://api.example.invalid --dart-define=SUPABASE_URL=https://example.invalid --dart-define=SUPABASE_PUBLISHABLE_KEY=ci-placeholder
   admin:
     runs-on: ubuntu-latest
     defaults:

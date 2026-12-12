@@ -40,6 +40,9 @@ test('notification preference update validates quiet hours',async()=>{
  assert.equal(saved.quietHoursStart,'23:00');
  assert.equal(saved.likes,false);
  await assert.rejects(()=>controller.savePreferences(A,{...p,quietHoursEnd:null}),e=>e.status===400);
+ await controller.savePreferences(A,{...p,reminders:false});
+ await controller.savePreferences(A,p);
+ assert.equal((await controller.preferences(A)).reminders,false,'omitting reminders keeps the saved choice');
 });
 test('device records cannot be listed or revoked by another user',async()=>{
  const token='fcm-token-test-abcdefghijklmnopqrstuvwxyz1234567890';
