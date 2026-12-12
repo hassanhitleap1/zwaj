@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards, ConflictException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthGuard, UserId, parse, uuid } from './common';
@@ -21,7 +21,7 @@ const preferencesSchema=z.object({
  showPrivatePreview:z.boolean(),
  quietHoursStart:z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/).nullable(),
  quietHoursEnd:z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/).nullable(),
- timezone:z.string().trim().min(3).max(80)
+ timezone:z.string().trim().min(3).max(80).refine(value=>{try{new Intl.DateTimeFormat('en-US',{timeZone:value});return true;}catch{return false;}},'Invalid IANA timezone')
 }).strict().refine(p=>(p.quietHoursStart===null)===(p.quietHoursEnd===null),{
  message:'Quiet hour start and end must both be set or both be null'
 });
@@ -56,15 +56,18 @@ export class NotificationSettingsController {
  }
  @Post('devices') async registerDevice(@UserId() userId:string,@Body() raw:unknown){
   const p=parse(deviceSchema,raw);
-  // A token can rotate or be reassigned when a device changes accounts.
+  // Prevent a guessed or stolen token from being silently rebound to another account.
+  // A device changing accounts must first unregister its token from the old account.
   // Never return or log the raw push token.
   const [device]=await this.database.db.execute(sql`
    insert into public.user_devices(user_id,platform,push_token,device_label,app_version)
    values(${userId}::uuid,${p.platform},${p.token},${p.deviceLabel??null},${p.appVersion??null})
-   on conflict(push_token) do update set user_id=excluded.user_id,platform=excluded.platform,
+   on conflict(push_token) do update set platform=excluded.platform,
     device_label=excluded.device_label,app_version=excluded.app_version,
     enabled=true,revoked_at=null,last_seen_at=now(),updated_at=now()
+   where public.user_devices.user_id=excluded.user_id
    returning id,platform,enabled,last_seen_at`);
+  if(!device) throw new ConflictException('Push token belongs to another account. Unregister it first.');
   return device;
  }
  @Get('devices') async devices(@UserId() userId:string){
