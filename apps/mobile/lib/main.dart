@@ -5,9 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'api.dart';
 import 'screens.dart';
 
-const emerald = Color(0xFF17483E);
-const cream = Color(0xFFFAF7F1);
-const gold = Color(0xFFB68F50);
+const emerald = Color(0xFF123F35);
+const cream = Color(0xFFFAF8F3);
+const gold = Color(0xFFC6A66B);
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (apiUrl.isEmpty || supabaseUrl.isEmpty || supabaseKey.isEmpty) {
@@ -35,10 +35,10 @@ class _ZwajAppState extends State<ZwajApp> {
   bool ar = true;
   @override
   Widget build(BuildContext context) {
-    final colors = ColorScheme.fromSeed(seedColor: emerald, surface: cream);
+    final colors = ColorScheme.fromSeed(seedColor: emerald, surface: cream).copyWith(secondary: gold);
     return MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'زواج | Zwaj',
+        title: 'سَكَن | SAKAN',
         locale: Locale(ar ? 'ar' : 'en'),
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -68,7 +68,7 @@ class _ZwajAppState extends State<ZwajApp> {
                         borderRadius: BorderRadius.circular(15)))),
             navigationBarTheme: const NavigationBarThemeData(
                 backgroundColor: Colors.white,
-                indicatorColor: Color(0xFFDCEBE2))),
+                indicatorColor: Color(0xFFDCE9E0))),
         home: StreamBuilder<AuthState>(
             stream: supabase.auth.onAuthStateChange,
             builder: (context, snapshot) {

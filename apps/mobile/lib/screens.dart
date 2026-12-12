@@ -84,7 +84,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               const Icon(Icons.favorite_border_rounded,
                                   color: emerald, size: 72),
                               const SizedBox(height: 12),
-                              Text(tr(ar, 'زواج', 'Zwaj'),
+                              Text(tr(ar, 'سَكَن', 'SAKAN'),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                       fontSize: 42,
