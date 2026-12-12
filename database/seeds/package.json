@@ -1,0 +1,15 @@
+{
+  "name": "@sakan/editorial-seeds",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed:editorial": "tsx articles.seed.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.0"
+  }
+}

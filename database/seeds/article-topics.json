@@ -1,0 +1,1802 @@
+[
+  {
+    "seed_key": "partner-choice-001",
+    "category_slug": "partner-choice",
+    "title_ar": "التعرف إلى القيم الشخصية قبل اختيار الشريك",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-002",
+    "category_slug": "partner-choice",
+    "title_ar": "التوازن بين المشاعر والمعايير الواقعية",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-003",
+    "category_slug": "partner-choice",
+    "title_ar": "كيف تناقش الأهداف المهنية مع شريك محتمل",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-004",
+    "category_slug": "partner-choice",
+    "title_ar": "فهم معنى الاحترام المتبادل",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-005",
+    "category_slug": "partner-choice",
+    "title_ar": "كيف تقيّم أسلوب التواصل قبل الزواج",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-006",
+    "category_slug": "partner-choice",
+    "title_ar": "حدود التنازل في اختيار الشريك",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-007",
+    "category_slug": "partner-choice",
+    "title_ar": "التوافق في أسلوب الحياة",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-008",
+    "category_slug": "partner-choice",
+    "title_ar": "كيف تتعامل مع اختلاف المستوى التعليمي",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-009",
+    "category_slug": "partner-choice",
+    "title_ar": "التوافق في إدارة الوقت",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-010",
+    "category_slug": "partner-choice",
+    "title_ar": "ما دور الاهتمامات المشتركة",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-011",
+    "category_slug": "partner-choice",
+    "title_ar": "الصدق في التعارف الأول",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-012",
+    "category_slug": "partner-choice",
+    "title_ar": "كيفية التحدث عن التوقعات",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-013",
+    "category_slug": "partner-choice",
+    "title_ar": "علامات الاستعداد للالتزام",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-014",
+    "category_slug": "partner-choice",
+    "title_ar": "الاختلافات الثقافية بين الشريكين",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-015",
+    "category_slug": "partner-choice",
+    "title_ar": "التعارف بين مدينتين مختلفتين",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-016",
+    "category_slug": "partner-choice",
+    "title_ar": "أهمية الإصغاء قبل القرار",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-017",
+    "category_slug": "partner-choice",
+    "title_ar": "الفرق بين الإعجاب والقبول",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-018",
+    "category_slug": "partner-choice",
+    "title_ar": "كيف توازن رأي الأسرة مع اختيارك",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-019",
+    "category_slug": "partner-choice",
+    "title_ar": "القدرة على حل الخلافات",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-020",
+    "category_slug": "partner-choice",
+    "title_ar": "أسئلة عن تصور الأسرة المستقبلية",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-021",
+    "category_slug": "partner-choice",
+    "title_ar": "متى تحتاج إلى وقت إضافي للتعارف",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-022",
+    "category_slug": "partner-choice",
+    "title_ar": "كيف تميز الوعود عن السلوك",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-023",
+    "category_slug": "partner-choice",
+    "title_ar": "تقييم التوافق المالي دون أحكام",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-024",
+    "category_slug": "partner-choice",
+    "title_ar": "الخصوصية في بداية التعارف",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "partner-choice-025",
+    "category_slug": "partner-choice",
+    "title_ar": "اتخاذ قرار الزواج دون ضغط",
+    "topic_en": "Choosing a Life Partner",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-001",
+    "category_slug": "jordan",
+    "title_ar": "كيف تبدأ التخطيط للزواج في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-002",
+    "category_slug": "jordan",
+    "title_ar": "نقاش الميزانية قبل الخطوبة في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-003",
+    "category_slug": "jordan",
+    "title_ar": "التعارف الجاد في عمّان مع الحفاظ على الخصوصية",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-004",
+    "category_slug": "jordan",
+    "title_ar": "الزواج بين محافظات الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-005",
+    "category_slug": "jordan",
+    "title_ar": "كيف تبحث عن معلومات رسمية حول عقد الزواج الأردني",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-006",
+    "category_slug": "jordan",
+    "title_ar": "الأسئلة المالية قبل الزواج في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-007",
+    "category_slug": "jordan",
+    "title_ar": "تخطيط حفل بسيط في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-008",
+    "category_slug": "jordan",
+    "title_ar": "النقاش حول السكن بعد الزواج في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-009",
+    "category_slug": "jordan",
+    "title_ar": "الحوار بين العائلتين في الخطوبة الأردنية",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-010",
+    "category_slug": "jordan",
+    "title_ar": "التخطيط للمصاريف المشتركة في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-011",
+    "category_slug": "jordan",
+    "title_ar": "كيف تناقش العمل بعد الزواج في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-012",
+    "category_slug": "jordan",
+    "title_ar": "فترة التعارف الجاد في المجتمع الأردني",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-013",
+    "category_slug": "jordan",
+    "title_ar": "التوفيق بين رغبات العائلتين في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-014",
+    "category_slug": "jordan",
+    "title_ar": "طرق دعم المقبلين على الزواج في الأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-015",
+    "category_slug": "jordan",
+    "title_ar": "كيف تتجنب الإفراط في نفقات الزواج بالأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-016",
+    "category_slug": "jordan",
+    "title_ar": "الخصوصية الرقمية للمقبلين على الزواج بالأردن",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-017",
+    "category_slug": "jordan",
+    "title_ar": "أسئلة حول الانتقال بين المدن الأردنية",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-018",
+    "category_slug": "jordan",
+    "title_ar": "فهم التوقعات الاجتماعية دون ضغط",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-019",
+    "category_slug": "jordan",
+    "title_ar": "متى تستشير جهة رسمية بشأن إجراءات الزواج",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "jordan-020",
+    "category_slug": "jordan",
+    "title_ar": "نصائح لتنظيم أول حوار عائلي",
+    "topic_en": "Marriage in Jordan",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-001",
+    "category_slug": "saudi",
+    "title_ar": "التخطيط للزواج في السعودية خطوة بخطوة",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-002",
+    "category_slug": "saudi",
+    "title_ar": "كيف تتحقق من متطلبات الزواج الرسمية بالسعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-003",
+    "category_slug": "saudi",
+    "title_ar": "التعارف الجاد مع مراعاة خصوصية الأسرة بالسعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-004",
+    "category_slug": "saudi",
+    "title_ar": "مناقشة الميزانية في الخطوبة السعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-005",
+    "category_slug": "saudi",
+    "title_ar": "توقعات السكن بعد الزواج في السعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-006",
+    "category_slug": "saudi",
+    "title_ar": "التواصل بين العائلات السعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-007",
+    "category_slug": "saudi",
+    "title_ar": "الموازنة بين العمل والحياة الزوجية بالسعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-008",
+    "category_slug": "saudi",
+    "title_ar": "نصائح للحوار قبل الخطوبة في السعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-009",
+    "category_slug": "saudi",
+    "title_ar": "اختلاف المدن السعودية وتأثيره على قرار السكن",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-010",
+    "category_slug": "saudi",
+    "title_ar": "التخطيط لحفل مناسب للميزانية بالسعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-011",
+    "category_slug": "saudi",
+    "title_ar": "متى تلجأ لمصدر حكومي سعودي موثوق",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-012",
+    "category_slug": "saudi",
+    "title_ar": "كيف تدير الاختلاف في التوقعات الاجتماعية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-013",
+    "category_slug": "saudi",
+    "title_ar": "التخطيط للمسؤوليات المنزلية المشتركة بالسعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-014",
+    "category_slug": "saudi",
+    "title_ar": "الاستعداد النفسي للزواج في السعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "saudi-015",
+    "category_slug": "saudi",
+    "title_ar": "فهم حدود الخصوصية أثناء التعارف بالسعودية",
+    "topic_en": "Marriage in Saudi Arabia",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-001",
+    "category_slug": "uae",
+    "title_ar": "بداية رحلة الزواج في الإمارات",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-002",
+    "category_slug": "uae",
+    "title_ar": "مصادر التحقق من إجراءات الزواج في الإمارات",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-003",
+    "category_slug": "uae",
+    "title_ar": "التعارف الجاد مع مراعاة تنوع الثقافات بالإمارات",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-004",
+    "category_slug": "uae",
+    "title_ar": "النقاش حول تكاليف الزواج في الإمارات",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-005",
+    "category_slug": "uae",
+    "title_ar": "السكن والعمل بعد الزواج في الإمارات",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-006",
+    "category_slug": "uae",
+    "title_ar": "التخطيط المالي للأسر الجديدة في الإمارات",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-007",
+    "category_slug": "uae",
+    "title_ar": "التعارف بين إمارات مختلفة",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-008",
+    "category_slug": "uae",
+    "title_ar": "احترام التنوع الثقافي في العلاقات الجادة",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-009",
+    "category_slug": "uae",
+    "title_ar": "كيف تناقش الانتقال والإقامة قبل الزواج",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "uae-010",
+    "category_slug": "uae",
+    "title_ar": "أهمية مراجعة المعلومات الرسمية المحدثة",
+    "topic_en": "Marriage in the UAE",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-001",
+    "category_slug": "serious-dating",
+    "title_ar": "كيف تبدأ محادثة محترمة",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-002",
+    "category_slug": "serious-dating",
+    "title_ar": "أخطاء شائعة في التعارف عبر التطبيقات",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-003",
+    "category_slug": "serious-dating",
+    "title_ar": "كيف تشرح نيتك في الزواج بوضوح",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-004",
+    "category_slug": "serious-dating",
+    "title_ar": "متى تنتقل من المحادثة إلى اللقاء الآمن",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-005",
+    "category_slug": "serious-dating",
+    "title_ar": "متى يكون من المناسب مشاركة رقم الهاتف",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-006",
+    "category_slug": "serious-dating",
+    "title_ar": "كيف تحترم حدود الطرف الآخر",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-007",
+    "category_slug": "serious-dating",
+    "title_ar": "كيفية إنهاء تعارف لا يناسبك باحترام",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-008",
+    "category_slug": "serious-dating",
+    "title_ar": "الفرق بين الاهتمام الحقيقي والاندفاع",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-009",
+    "category_slug": "serious-dating",
+    "title_ar": "أهمية الأسئلة المفتوحة",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-010",
+    "category_slug": "serious-dating",
+    "title_ar": "كيفية الاستماع للردود لا للكلمات فقط",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-011",
+    "category_slug": "serious-dating",
+    "title_ar": "التدرج في مشاركة المعلومات الخاصة",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-012",
+    "category_slug": "serious-dating",
+    "title_ar": "التواصل المتوازن دون ضغط",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-013",
+    "category_slug": "serious-dating",
+    "title_ar": "كيف تتعامل مع رفض الطرف الآخر",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-014",
+    "category_slug": "serious-dating",
+    "title_ar": "علامات الحوار الصحي",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-015",
+    "category_slug": "serious-dating",
+    "title_ar": "أسئلة تكشف الأهداف المستقبلية",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-016",
+    "category_slug": "serious-dating",
+    "title_ar": "كيف تناقش القيم في التعارف",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-017",
+    "category_slug": "serious-dating",
+    "title_ar": "الوقت المناسب للحديث مع الأسرة",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-018",
+    "category_slug": "serious-dating",
+    "title_ar": "المحادثات الصعبة قبل الارتباط",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-019",
+    "category_slug": "serious-dating",
+    "title_ar": "لماذا يجب تجنب الوعود المبكرة",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "serious-dating-020",
+    "category_slug": "serious-dating",
+    "title_ar": "الأمان عند مقابلة شخص للمرة الأولى",
+    "topic_en": "Serious Dating",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-001",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في القيم",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-002",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في الأهداف طويلة المدى",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-003",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في العادات اليومية",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-004",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في التعامل مع الخلاف",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-005",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في إدارة المال",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-006",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في المسؤوليات المنزلية",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-007",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في العلاقات العائلية",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-008",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في أسلوب التواصل",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-009",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في الطموح المهني",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-010",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في الاهتمامات",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-011",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في الرغبة بالإنجاب",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-012",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في تربية الأطفال",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-013",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في أسلوب الإنفاق",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-014",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في التعبير عن المودة",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-015",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في حدود الخصوصية",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-016",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في طريقة قضاء العطلات",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-017",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في تنظيم الوقت",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-018",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في اتخاذ القرارات",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-019",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في التعامل مع ضغوط الحياة",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-020",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في الدعم العاطفي",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-021",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في نمط السكن",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-022",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في دور الأسرة الممتدة",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-023",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في الالتزامات الاجتماعية",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-024",
+    "category_slug": "compatibility",
+    "title_ar": "التوافق في استخدام التقنية",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "compatibility-025",
+    "category_slug": "compatibility",
+    "title_ar": "كيف لا تتحول درجة التوافق إلى حكم نهائي",
+    "topic_en": "Compatibility",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-001",
+    "category_slug": "preparation",
+    "title_ar": "كيف تضع ميزانية الزواج",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-002",
+    "category_slug": "preparation",
+    "title_ar": "قائمة حوار قبل عقد الزواج",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-003",
+    "category_slug": "preparation",
+    "title_ar": "توقعات العمل والمنزل بعد الزواج",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-004",
+    "category_slug": "preparation",
+    "title_ar": "مهارات الحوار قبل الزواج",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-005",
+    "category_slug": "preparation",
+    "title_ar": "توزيع المسؤوليات المنزلية",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-006",
+    "category_slug": "preparation",
+    "title_ar": "الاتفاق حول الادخار والطوارئ",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-007",
+    "category_slug": "preparation",
+    "title_ar": "فهم الديون والالتزامات المالية",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-008",
+    "category_slug": "preparation",
+    "title_ar": "كيف تناقش خيارات السكن",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-009",
+    "category_slug": "preparation",
+    "title_ar": "متى تفكر في الإرشاد قبل الزواج",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-010",
+    "category_slug": "preparation",
+    "title_ar": "تحضير أسئلة عن المستقبل",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-011",
+    "category_slug": "preparation",
+    "title_ar": "كيفية إدارة التوتر قبل الزواج",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-012",
+    "category_slug": "preparation",
+    "title_ar": "الاستعداد للانتقال إلى منزل مشترك",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-013",
+    "category_slug": "preparation",
+    "title_ar": "التخطيط للأهداف الأسرية",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-014",
+    "category_slug": "preparation",
+    "title_ar": "الحديث عن المسؤوليات المهنية",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-015",
+    "category_slug": "preparation",
+    "title_ar": "تحديد الحدود مع الأسرة الممتدة",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-016",
+    "category_slug": "preparation",
+    "title_ar": "تجهيز خطة لتسوية الخلافات",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-017",
+    "category_slug": "preparation",
+    "title_ar": "التوقعات بشأن المناسبات الاجتماعية",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-018",
+    "category_slug": "preparation",
+    "title_ar": "إدارة الوقت خلال فترة الخطوبة",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-019",
+    "category_slug": "preparation",
+    "title_ar": "كيف تتعامل مع اختلاف الأولويات",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "preparation-020",
+    "category_slug": "preparation",
+    "title_ar": "قائمة مراجعة لقرار الزواج",
+    "topic_en": "Marriage Preparation",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-001",
+    "category_slug": "marriage-life",
+    "title_ar": "الحوار اليومي بين الزوجين",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-002",
+    "category_slug": "marriage-life",
+    "title_ar": "كيفية مناقشة المصروفات المشتركة",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-003",
+    "category_slug": "marriage-life",
+    "title_ar": "الإنصات أثناء الخلاف",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-004",
+    "category_slug": "marriage-life",
+    "title_ar": "العناية بالمساحة الشخصية",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-005",
+    "category_slug": "marriage-life",
+    "title_ar": "التقدير والامتنان في الحياة اليومية",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-006",
+    "category_slug": "marriage-life",
+    "title_ar": "التفاوض على الأعمال المنزلية",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-007",
+    "category_slug": "marriage-life",
+    "title_ar": "حل الخلاف دون إهانة",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-008",
+    "category_slug": "marriage-life",
+    "title_ar": "مراجعة الأهداف المشتركة",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-009",
+    "category_slug": "marriage-life",
+    "title_ar": "الحفاظ على صداقات صحية بعد الزواج",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-010",
+    "category_slug": "marriage-life",
+    "title_ar": "دعم الشريك عند ضغط العمل",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-011",
+    "category_slug": "marriage-life",
+    "title_ar": "الوقت المشترك دون أجهزة",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-012",
+    "category_slug": "marriage-life",
+    "title_ar": "التعامل مع اختلاف أنماط النوم",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-013",
+    "category_slug": "marriage-life",
+    "title_ar": "كيفية التخطيط للإجازات",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-014",
+    "category_slug": "marriage-life",
+    "title_ar": "التواصل مع الأسرة الممتدة",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-015",
+    "category_slug": "marriage-life",
+    "title_ar": "الحديث عن التعب والإرهاق",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-016",
+    "category_slug": "marriage-life",
+    "title_ar": "طرق طلب المساندة باحترام",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-017",
+    "category_slug": "marriage-life",
+    "title_ar": "مراجعة الميزانية دورياً",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-018",
+    "category_slug": "marriage-life",
+    "title_ar": "فهم الفرق بين الاستقلال والتباعد",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-019",
+    "category_slug": "marriage-life",
+    "title_ar": "أهمية الاتفاقات القابلة للتغيير",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "marriage-life-020",
+    "category_slug": "marriage-life",
+    "title_ar": "الاحترام في النقاشات الصعبة",
+    "topic_en": "Marital Relationships",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-001",
+    "category_slug": "engagement",
+    "title_ar": "أسئلة أول لقاء تعارف رسمي",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-002",
+    "category_slug": "engagement",
+    "title_ar": "كيف تناقش مدة الخطوبة",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-003",
+    "category_slug": "engagement",
+    "title_ar": "تحديد الأهداف خلال الخطوبة",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-004",
+    "category_slug": "engagement",
+    "title_ar": "التوقعات المالية في فترة الخطوبة",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-005",
+    "category_slug": "engagement",
+    "title_ar": "التواصل بين الأسرتين",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-006",
+    "category_slug": "engagement",
+    "title_ar": "الخصوصية خلال فترة الخطوبة",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-007",
+    "category_slug": "engagement",
+    "title_ar": "تجنب ضغوط المقارنات الاجتماعية",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-008",
+    "category_slug": "engagement",
+    "title_ar": "التفاهم حول الزيارات والمناسبات",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-009",
+    "category_slug": "engagement",
+    "title_ar": "كيفية التعامل مع خلاف خلال الخطوبة",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-010",
+    "category_slug": "engagement",
+    "title_ar": "الموازنة بين التخطيط والمرونة",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-011",
+    "category_slug": "engagement",
+    "title_ar": "الحديث عن ترتيبات السكن",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-012",
+    "category_slug": "engagement",
+    "title_ar": "متى تعيد تقييم قرار الارتباط",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-013",
+    "category_slug": "engagement",
+    "title_ar": "إدارة ضغط التحضيرات",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-014",
+    "category_slug": "engagement",
+    "title_ar": "بناء الثقة دون تجاوز الحدود",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "engagement-015",
+    "category_slug": "engagement",
+    "title_ar": "الأسئلة التي تؤجلها العائلات عادة",
+    "topic_en": "Engagement",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-001",
+    "category_slug": "privacy-safety",
+    "title_ar": "كيف تحمي خصوصية صورك في تطبيقات الزواج",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-002",
+    "category_slug": "privacy-safety",
+    "title_ar": "اكتشاف الحسابات الوهمية",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-003",
+    "category_slug": "privacy-safety",
+    "title_ar": "متى يجب حظر مستخدم",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-004",
+    "category_slug": "privacy-safety",
+    "title_ar": "الإبلاغ عن التحرش الرقمي",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-005",
+    "category_slug": "privacy-safety",
+    "title_ar": "مخاطر مشاركة الموقع المباشر",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-006",
+    "category_slug": "privacy-safety",
+    "title_ar": "حماية البيانات الشخصية في التعارف",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-007",
+    "category_slug": "privacy-safety",
+    "title_ar": "لماذا لا ترسل أموالاً لأشخاص غرباء",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-008",
+    "category_slug": "privacy-safety",
+    "title_ar": "التحقق من معلومات الطرف الآخر بطريقة تحترم الخصوصية",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-009",
+    "category_slug": "privacy-safety",
+    "title_ar": "اللقاء الأول في مكان عام",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "privacy-safety-010",
+    "category_slug": "privacy-safety",
+    "title_ar": "إدارة كلمات المرور والحسابات",
+    "topic_en": "Privacy and Safety",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-001",
+    "category_slug": "family",
+    "title_ar": "نقاش توقعات الأسرة قبل الزواج",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-002",
+    "category_slug": "family",
+    "title_ar": "الحدود الصحية مع الأسرة الممتدة",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-003",
+    "category_slug": "family",
+    "title_ar": "التخطيط لمسؤوليات رعاية الوالدين",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-004",
+    "category_slug": "family",
+    "title_ar": "اختلاف العادات الأسرية",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-005",
+    "category_slug": "family",
+    "title_ar": "اتخاذ القرارات الزوجية مع احترام الأهل",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-006",
+    "category_slug": "family",
+    "title_ar": "التوازن بين الاستقلال وصلة الرحم",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-007",
+    "category_slug": "family",
+    "title_ar": "استقبال النقد العائلي بصورة بناءة",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-008",
+    "category_slug": "family",
+    "title_ar": "مناقشة مكان السكن قرب الأهل",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-009",
+    "category_slug": "family",
+    "title_ar": "تقاسم المناسبات العائلية",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "family-010",
+    "category_slug": "family",
+    "title_ar": "كيفية بناء تقاليد أسرية جديدة",
+    "topic_en": "Family and Stability",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-001",
+    "category_slug": "faq",
+    "title_ar": "ما معنى التعارف الجاد بهدف الزواج",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-002",
+    "category_slug": "faq",
+    "title_ar": "ما الفرق بين الإعجاب والتوافق",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-003",
+    "category_slug": "faq",
+    "title_ar": "هل تكفي الاهتمامات المشتركة للزواج",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-004",
+    "category_slug": "faq",
+    "title_ar": "متى تتحدث عن الأمور المالية",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-005",
+    "category_slug": "faq",
+    "title_ar": "هل يمكن بناء ثقة عبر الإنترنت",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-006",
+    "category_slug": "faq",
+    "title_ar": "ما أسئلة اللقاء الأول",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-007",
+    "category_slug": "faq",
+    "title_ar": "كيف تعتذر عن استمرار التعارف",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-008",
+    "category_slug": "faq",
+    "title_ar": "كيف تحمي صورتك الخاصة",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-009",
+    "category_slug": "faq",
+    "title_ar": "لماذا تحتاج إلى وقت قبل القرار",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  },
+  {
+    "seed_key": "faq-010",
+    "category_slug": "faq",
+    "title_ar": "ما فائدة الاستشارة قبل الزواج",
+    "topic_en": "Marriage FAQs",
+    "status": "draft",
+    "needs_translation": true,
+    "needs_research": true
+  }
+]
