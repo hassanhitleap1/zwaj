@@ -10,7 +10,7 @@ function quietHours(now,timeZone,start,end){
  return a<b?current>=a&&current<b:current>=a||current<b;
 }
 function enabledForKind(p,kind){
- const field={message:'messages',match:'matches',like:'likes',verification:'verification',subscription:'subscriptions'}[kind];
+ const field={message:'messages',match:'matches',like:'likes',verification:'verification',subscription:'subscriptions',reminder:'reminders',gift:'messages',payout:'subscriptions'}[kind];
  if(!field)return false; // Never push unknown or marketing kinds by default.
  return p?.[field]!==false;
 }
@@ -20,7 +20,10 @@ function backoffMs(attempt){
 function localizedCopy(kind){
  const names={message:['رسالة جديدة','New message'],match:['توافق جديد','New mutual match'],
  like:['اهتمام جديد','New interest'],verification:['تحديث حالة التوثيق','Verification update'],
- subscription:['تحديث الاشتراك','Membership update']};
+ subscription:['تحديث الاشتراك','Membership update'],
+ reminder:['محادثة بانتظارك','A conversation is waiting for you'],
+ gift:['وصلتك هدية','You received a gift'],
+ payout:['تحديث طلب السحب','Withdrawal update']};
  const pair=names[kind];return pair?{ar:pair[0],en:pair[1]}:null;
 }
 function makeAssertion(credential,now=Math.floor(Date.now()/1000)){

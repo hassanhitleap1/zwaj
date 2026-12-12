@@ -36,6 +36,10 @@ before(async()=>{
   `);
   await pg.exec(readFileSync('../../supabase/migrations/202612120001_core.sql','utf8'));
   await pg.exec(readFileSync('../../supabase/migrations/202612120002_private_photos.sql','utf8'));
+  await pg.exec(readFileSync('../../supabase/migrations/202612120006_coins_payments.sql','utf8'));
+  await pg.exec(readFileSync('../../supabase/migrations/202612120004_notifications_performance.sql','utf8'));
+  await pg.exec(readFileSync('../../supabase/migrations/202612120007_daily_habits.sql','utf8'));
+  await pg.exec(readFileSync('../../supabase/migrations/202612120008_gifts_withdrawals.sql','utf8'));
   db=adapt(drizzle(pg));
   for(const id of [A,B,C,ADMIN])await db.execute(sql`insert into auth.users values(${id}::uuid)`);
   await db.execute(sql`insert into public.admins values(${ADMIN}::uuid)`);

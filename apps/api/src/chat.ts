@@ -5,7 +5,7 @@ import { AuthGuard, UserId, parse, uuid, boundedLimit } from './common';
 import { Database } from './database';
 import { pairLock } from './logic';
 
-const accessible=(userId:string,cid?:string)=>sql`
+export const accessible=(userId:string,cid?:string)=>sql`
   from public.conversations c
   join public.profiles a on a.id=c.member_a join public.profiles b on b.id=c.member_b
   where ${userId}::uuid in (c.member_a,c.member_b)
@@ -48,7 +48,7 @@ export class ChatController {
     const q=parse(z.object({limit:boundedLimit,before:z.string().datetime({offset:true}).optional(),beforeId:uuid.optional()}).refine(v=>!!v.before===!!v.beforeId,'Cursor requires timestamp and ID'),raw);
     const [conversation]=await this.database.db.execute(sql`select c.id ${accessible(userId,cid)}`);
     if(!conversation) throw new NotFoundException('Conversation unavailable');
-    return this.database.db.execute(sql`select id,conversation_id,sender_id,content,created_at from public.messages
+    return this.database.db.execute(sql`select id,conversation_id,sender_id,content,gift_id,created_at from public.messages
       where conversation_id=${cid}::uuid ${q.before?sql`and (created_at,id)<(${q.before}::timestamptz,${q.beforeId}::uuid)`:sql``}
       order by created_at desc,id desc limit ${q.limit}`);
   }

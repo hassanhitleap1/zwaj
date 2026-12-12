@@ -11,13 +11,19 @@ import { TrustController } from './trust';
 import { AdminController } from './admin';
 import { ArticlesController } from './articles';
 import { NotificationSettingsController } from './notification-settings';
+import { CoinsController } from './coins';
+import { PaymentsController } from './payments';
+import { AdminPaymentsController } from './admin-payments';
+import { PaymentGateway } from './payment-gateway';
+import { EngagementController, AdminEngagementController } from './engagement';
+import { GiftsController, EarningsController, AdminGiftsController } from './gifts';
 @Controller('health')
 class HealthController {
   @Get() health(){return {status:'ok',service:'zwaj-api'};}
 }
 @Module({
   imports:[ThrottlerModule.forRoot([{ttl:60_000,limit:120}])],
-  controllers:[HealthController,ProfileController,DiscoveryController,ChatController,SubscriptionController,TrustController,AdminController,ArticlesController,NotificationSettingsController],
-  providers:[Database,AuthGuard,{provide:APP_GUARD,useClass:ThrottlerGuard}]
+  controllers:[HealthController,ProfileController,DiscoveryController,ChatController,SubscriptionController,TrustController,AdminController,ArticlesController,NotificationSettingsController,CoinsController,PaymentsController,AdminPaymentsController,EngagementController,AdminEngagementController,GiftsController,EarningsController,AdminGiftsController],
+  providers:[Database,AuthGuard,PaymentGateway,{provide:APP_GUARD,useClass:ThrottlerGuard}]
 })
 export class AppModule {}
