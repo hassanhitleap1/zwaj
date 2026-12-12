@@ -1,0 +1,17 @@
+{
+  "brand": "SAKAN",
+  "colors": {
+    "primary": "#123F35",
+    "secondary": "#176B5B",
+    "teal": "#16776C",
+    "sage": "#AEC9BA",
+    "gold": "#C6A66B",
+    "background": "#FAF8F3",
+    "ink": "#182F2C",
+    "muted": "#617D72"
+  },
+  "font": {
+    "arabic": "Cairo, Tajawal",
+    "latin": "Inter"
+  }
+}

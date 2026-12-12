@@ -7,5 +7,5 @@ export default defineNuxtConfig({
       supabasePublishableKey: ''
     }
   },
-  app: { head: { title: 'زواج | Zwaj Operations', meta: [{ name: 'description', content: 'Zwaj staff dashboard; serious marriage discovery.' }] } }
+  app: { head: { title: 'سَكَن | SAKAN Admin', meta: [{ name: 'description', content: 'SAKAN staff dashboard for safe marriage discovery and operations.' }] } }
 });
