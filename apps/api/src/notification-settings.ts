@@ -32,12 +32,12 @@ export class NotificationSettingsController {
  constructor(private readonly database:Database){}
  @Get('preferences') async preferences(@UserId() userId:string){
   const [row]=await this.database.db.execute(sql`
-   select messages,matches,likes,verification,subscriptions,marketing,show_private_preview,
-    to_char(quiet_hours_start,'HH24:MI') as quiet_hours_start,
-    to_char(quiet_hours_end,'HH24:MI') as quiet_hours_end,timezone
+   select messages,matches,likes,verification,subscriptions,marketing,show_private_preview as "showPrivatePreview",
+    to_char(quiet_hours_start,'HH24:MI') as "quietHoursStart",
+    to_char(quiet_hours_end,'HH24:MI') as "quietHoursEnd",timezone
    from public.notification_preferences where user_id=${userId}::uuid`);
   return row??{messages:true,matches:true,likes:true,verification:true,subscriptions:true,
-   marketing:false,show_private_preview:false,quiet_hours_start:null,quiet_hours_end:null,timezone:'Asia/Amman'};
+   marketing:false,showPrivatePreview:false,quietHoursStart:null,quietHoursEnd:null,timezone:'Asia/Amman'};
  }
  @Put('preferences') async savePreferences(@UserId() userId:string,@Body() raw:unknown){
   const p=parse(preferencesSchema,raw);
