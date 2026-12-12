@@ -5,10 +5,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "dev": "tsx watch src/main.ts",
+    "dev": "tsc-watch --onSuccess \"node dist/main.js\"",
     "test": "npm run build && node --test test/*.test.cjs"
   },
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
@@ -23,9 +25,9 @@
     "zod": "^3.24.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
     "@types/node": "^22.0.0",
-    "tsx": "^4.19.0",
-    "typescript": "~5.9.3",
-    "@electric-sql/pglite": "^0.3.0"
+    "tsc-watch": "^7.2.1",
+    "typescript": "~5.9.3"
   }
 }

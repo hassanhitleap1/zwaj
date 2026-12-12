@@ -9,6 +9,6 @@ async function bootstrap(){
   if(allowed.length) app.enableCors({origin:allowed,methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS']});
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
-  await app.listen(Number(process.env.PORT??3000),'0.0.0.0');
+  await app.listen(Number(process.env.PORT??3000),process.env.HOST??'0.0.0.0');
 }
 bootstrap().catch(error=>{console.error('Startup failed:',error.message);process.exitCode=1;});
