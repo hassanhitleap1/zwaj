@@ -17,6 +17,7 @@ before(async()=>{
  grant usage on schema auth to authenticated;`);
  await pg.exec(readFileSync('../../supabase/migrations/202612120001_core.sql','utf8'));
  await pg.exec(readFileSync('../../supabase/migrations/202612120004_notifications_performance.sql','utf8'));
+ await pg.exec(readFileSync('../../supabase/migrations/202612120007_daily_habits.sql','utf8'));
  db=adapt(drizzle(pg));
  await db.execute(sql`insert into auth.users(id) values (${A}::uuid),(${B}::uuid)`);
  // notifications.user_id references profiles, so the test users need profiles.

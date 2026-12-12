@@ -18,6 +18,7 @@ const preferencesSchema=z.object({
  verification:z.boolean(),
  subscriptions:z.boolean(),
  marketing:z.boolean(),
+ reminders:z.boolean().default(true),
  showPrivatePreview:z.boolean(),
  quietHoursStart:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
  quietHoursEnd:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
@@ -32,23 +33,23 @@ export class NotificationSettingsController {
  constructor(private readonly database:Database){}
  @Get('preferences') async preferences(@UserId() userId:string){
   const [row]=await this.database.db.execute(sql`
-   select messages,matches,likes,verification,subscriptions,marketing,show_private_preview as "showPrivatePreview",
+   select messages,matches,likes,verification,subscriptions,marketing,reminders,show_private_preview as "showPrivatePreview",
     to_char(quiet_hours_start,'HH24:MI') as "quietHoursStart",
     to_char(quiet_hours_end,'HH24:MI') as "quietHoursEnd",timezone
    from public.notification_preferences where user_id=${userId}::uuid`);
   return row??{messages:true,matches:true,likes:true,verification:true,subscriptions:true,
-   marketing:false,showPrivatePreview:false,quietHoursStart:null,quietHoursEnd:null,timezone:'Asia/Amman'};
+   marketing:false,reminders:true,showPrivatePreview:false,quietHoursStart:null,quietHoursEnd:null,timezone:'Asia/Amman'};
  }
  @Put('preferences') async savePreferences(@UserId() userId:string,@Body() raw:unknown){
   const p=parse(preferencesSchema,raw);
   const [row]=await this.database.db.execute(sql`
-   insert into public.notification_preferences(user_id,messages,matches,likes,verification,subscriptions,marketing,show_private_preview,quiet_hours_start,quiet_hours_end,timezone)
+   insert into public.notification_preferences(user_id,messages,matches,likes,verification,subscriptions,marketing,reminders,show_private_preview,quiet_hours_start,quiet_hours_end,timezone)
    values(${userId}::uuid,${p.messages},${p.matches},${p.likes},${p.verification},${p.subscriptions},
-    ${p.marketing},${p.showPrivatePreview},${p.quietHoursStart}::time,${p.quietHoursEnd}::time,${p.timezone})
+    ${p.marketing},${p.reminders},${p.showPrivatePreview},${p.quietHoursStart}::time,${p.quietHoursEnd}::time,${p.timezone})
    on conflict(user_id) do update set
     messages=excluded.messages,matches=excluded.matches,likes=excluded.likes,
     verification=excluded.verification,subscriptions=excluded.subscriptions,
-    marketing=excluded.marketing,show_private_preview=excluded.show_private_preview,
+    marketing=excluded.marketing,reminders=excluded.reminders,show_private_preview=excluded.show_private_preview,
     quiet_hours_start=excluded.quiet_hours_start,quiet_hours_end=excluded.quiet_hours_end,
     timezone=excluded.timezone,updated_at=now()
    returning user_id`);

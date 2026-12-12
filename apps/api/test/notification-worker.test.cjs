@@ -15,6 +15,9 @@ test('notification preferences fail closed for unknown events and marketing',()=
  assert.equal(enabledForKind({},'unknown'),false);
  assert.equal(localizedCopy('message').en,'New message');
  assert.equal(localizedCopy('unknown'),null);
+ assert.equal(enabledForKind({reminders:false},'reminder'),false);
+ assert.equal(enabledForKind({},'reminder'),true);
+ assert.equal(localizedCopy('reminder').en,'A conversation is waiting for you');
 });
 test('retry delays are bounded and non-negative',()=>{
  for(let attempt=1;attempt<12;attempt++){

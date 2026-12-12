@@ -14,30 +14,7 @@ export class DiscoveryController {
   @Get('recommendations') async recommend(@UserId() userId:string,@Query('limit') raw:unknown){
     await this.database.active(userId);
     const limit=parse(boundedLimit,raw);
-    // Mutual mandatory age/country filters, then transparent preference signals.
-    return this.database.db.execute(sql`
-      select p.id,p.display_name,p.gender,p.country,p.city,p.bio,p.goals,p.marital_status,p.interests,
-        (p.verified_at is not null) as verified,extract(year from age(p.birth_date))::int as age,
-        (60 + case when p.country=me.country then 15 else 0 end
-         + case when p.country=me.country and lower(p.city)=lower(me.city) then 10 else 0 end
-         + least(15,5*(select count(distinct x)::int from unnest(p.interests) x where lower(x) in (select lower(y) from unnest(me.interests) y))))::int as recommendation_score
-      from public.profiles p
-      join public.profiles me on me.id=${userId}::uuid
-      left join public.preferences mine on mine.user_id=me.id
-      left join public.preferences theirs on theirs.user_id=p.id
-      where p.id<>me.id and p.visible and p.suspended_at is null
-        -- Equality and birth-date ranges (not "<>" or age()) let profiles_discovery_idx narrow the scan.
-        and p.gender=(case me.gender when 'male' then 'female' else 'male' end)
-        and p.birth_date<=(current_date-make_interval(years=>coalesce(mine.min_age,18)))::date
-        and p.birth_date>(current_date-make_interval(years=>coalesce(mine.max_age,65)+1))::date
-        and extract(year from age(me.birth_date)) between coalesce(theirs.min_age,18) and coalesce(theirs.max_age,65)
-        and (coalesce(cardinality(mine.countries),0)=0 or p.country=any(mine.countries))
-        and (coalesce(cardinality(theirs.countries),0)=0 or me.country=any(theirs.countries))
-        and not exists(select 1 from public.blocks b where (b.blocker_id=me.id and b.blocked_id=p.id) or (b.blocker_id=p.id and b.blocked_id=me.id))
-        and not exists(select 1 from public.likes l where l.sender_id=me.id and l.receiver_id=p.id)
-      order by exists(select 1 from public.boosts b where b.user_id=p.id and b.ends_at>now()) desc,
-        recommendation_score desc, (p.verified_at is not null) desc, p.updated_at desc,p.id
-      limit ${limit}`);
+    return this.database.db.execute(recommendationsQuery(userId,limit??30));
   }
   @Get('likes') async received(@UserId() userId:string){
     await this.database.active(userId);
@@ -125,3 +102,28 @@ export async function performLike(tx:any,userId:string,targetId:string,opts:Like
   const [conversation]=await tx.execute(sql`select id from public.conversations where member_a=${a}::uuid and member_b=${b}::uuid`);
   return {matched:true,conversationId:conversation.id,coinsSpent};
 }
+
+/** Mutual mandatory age/country filters, then transparent preference signals. Shared by discovery and daily picks. */
+export const recommendationsQuery=(userId:string,limit:number)=>sql`
+      select p.id,p.display_name,p.gender,p.country,p.city,p.bio,p.goals,p.marital_status,p.interests,
+        (p.verified_at is not null) as verified,extract(year from age(p.birth_date))::int as age,
+        (60 + case when p.country=me.country then 15 else 0 end
+         + case when p.country=me.country and lower(p.city)=lower(me.city) then 10 else 0 end
+         + least(15,5*(select count(distinct x)::int from unnest(p.interests) x where lower(x) in (select lower(y) from unnest(me.interests) y))))::int as recommendation_score
+      from public.profiles p
+      join public.profiles me on me.id=${userId}::uuid
+      left join public.preferences mine on mine.user_id=me.id
+      left join public.preferences theirs on theirs.user_id=p.id
+      where p.id<>me.id and p.visible and p.suspended_at is null
+        -- Equality and birth-date ranges (not "<>" or age()) let profiles_discovery_idx narrow the scan.
+        and p.gender=(case me.gender when 'male' then 'female' else 'male' end)
+        and p.birth_date<=(current_date-make_interval(years=>coalesce(mine.min_age,18)))::date
+        and p.birth_date>(current_date-make_interval(years=>coalesce(mine.max_age,65)+1))::date
+        and extract(year from age(me.birth_date)) between coalesce(theirs.min_age,18) and coalesce(theirs.max_age,65)
+        and (coalesce(cardinality(mine.countries),0)=0 or p.country=any(mine.countries))
+        and (coalesce(cardinality(theirs.countries),0)=0 or me.country=any(theirs.countries))
+        and not exists(select 1 from public.blocks b where (b.blocker_id=me.id and b.blocked_id=p.id) or (b.blocker_id=p.id and b.blocked_id=me.id))
+        and not exists(select 1 from public.likes l where l.sender_id=me.id and l.receiver_id=p.id)
+      order by exists(select 1 from public.boosts b where b.user_id=p.id and b.ends_at>now()) desc,
+        recommendation_score desc, (p.verified_at is not null) desc, p.updated_at desc,p.id
+      limit ${limit}`;
