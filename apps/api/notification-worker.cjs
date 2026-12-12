@@ -80,7 +80,7 @@ async function eligibleUser(item){
  const [user]=await database`select p.id from public.profiles p
   where p.id=${item.user_id} and p.visible and p.suspended_at is null`;
  if(!user)return false;
- if((item.kind==='message'||item.kind==='match')&&item.target_id){
+ if((item.kind==='message'||item.kind==='match'||item.kind==='reminder')&&item.target_id){
   const [allowed]=await database`select c.id from public.conversations c
    join public.profiles a on a.id=c.member_a join public.profiles b on b.id=c.member_b
    where c.id=${item.target_id} and ${item.user_id} in (c.member_a,c.member_b)
@@ -95,7 +95,7 @@ async function eligibleUser(item){
 async function deliver(item){
  if(!localizedCopy(item.kind))return finish(item,'skipped','Unsupported kind');
  if(!await eligibleUser(item))return finish(item,'skipped','Recipient or conversation unavailable');
- const [p]=await database`select messages,matches,likes,verification,subscriptions,marketing,
+ const [p]=await database`select messages,matches,likes,verification,subscriptions,marketing,reminders,
   timezone,to_char(quiet_hours_start,'HH24:MI') as quiet_start,
   to_char(quiet_hours_end,'HH24:MI') as quiet_end
   from public.notification_preferences where user_id=${item.user_id}`;
@@ -152,11 +152,21 @@ async function rescheduleQuiet(item){
   next_attempt_at=now()+interval '15 minutes',updated_at=now()
   where id=${item.id}`;
 }
+// Reminders about real waiting conversations (see enqueue_engagement_reminders); every 15 minutes.
+const REMINDER_INTERVAL_MS=15*60_000;
+let lastReminderRun=0;
+async function enqueueReminders(){
+ if(Date.now()-lastReminderRun<REMINDER_INTERVAL_MS)return;
+ lastReminderRun=Date.now();
+ try{await database`select public.enqueue_engagement_reminders()`;}
+ catch{console.error('Reminder enqueue failed');}
+}
 async function main(){
  console.log('SAKAN notification worker started');
  while(!stopping){
   let item=null;
   try{
+   await enqueueReminders();
    item=await claim();
    if(item)await deliver(item);
    else await delay(1500);

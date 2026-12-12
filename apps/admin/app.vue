@@ -2,7 +2,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 const cfg = useRuntimeConfig().public;
 const ar = ref(true);
-const currentView = ref<'overview'|'verifications'|'subscriptions'|'reports'|'payments'>('overview');
+const currentView = ref<'overview'|'verifications'|'subscriptions'|'reports'|'payments'|'engagement'>('overview');
 const search = ref('');
 const reportReason = ref('all');
 const refreshing = ref(false);
@@ -12,7 +12,8 @@ const sections = [
   {id:'verifications',ar:'طلبات التوثيق',en:'Verification',icon:'✓'},
   {id:'subscriptions',ar:'الاشتراكات',en:'Subscriptions',icon:'◇'},
   {id:'reports',ar:'السلامة والبلاغات',en:'Safety & Reports',icon:'⚑'},
-  {id:'payments',ar:'المدفوعات والعملات',en:'Payments & coins',icon:'◎'}
+  {id:'payments',ar:'المدفوعات والعملات',en:'Payments & coins',icon:'◎'},
+  {id:'engagement',ar:'المكافآت والتذكيرات',en:'Rewards & reminders',icon:'☼'}
 ] as const;
 const filtered = (type:'verifications'|'subscriptions'|'reports') => (reviews.value[type] ?? []).filter((item:any)=>{
   const q=search.value.trim().toLowerCase();
@@ -84,7 +85,7 @@ async function action(path:string,body:Record<string,unknown>,confirmText:string
     <main v-else class="admin-main">
       <nav class="workspace-nav" :aria-label="t('أقسام لوحة الإدارة','Admin sections')">
         <button v-for="section in sections" :key="section.id" type="button" class="workspace-tab" :class="{selected:currentView===section.id}" :aria-current="currentView===section.id?'page':undefined" @click="currentView=section.id;search='';reportReason='all'">
-          <span class="tab-symbol" aria-hidden="true">{{section.icon}}</span>{{t(section.ar,section.en)}}<span v-if="section.id!=='overview'&&section.id!=='payments'" class="count-pill">{{count(section.id)}}</span>
+          <span class="tab-symbol" aria-hidden="true">{{section.icon}}</span>{{t(section.ar,section.en)}}<span v-if="['verifications','subscriptions','reports'].includes(section.id)" class="count-pill">{{count(section.id)}}</span>
         </button>
       </nav>
       <div class="heading"><div><span class="eyebrow">{{t('إدارة سَكَن بأمان','SAKAN CONTROL CENTER')}}</span><h1>{{t(sections.find(s=>s.id===currentView)?.ar||'نظرة عامة',sections.find(s=>s.id===currentView)?.en||'Overview')}}</h1><p class="heading-subtitle">{{t('عمليات موثوقة وقرارات واضحة من مكان واحد','Trust, clarity and operations in one place')}}</p></div><div class="refresh-actions"><small v-if="lastUpdated">{{t('آخر تحديث','Updated')}} {{new Date(lastUpdated).toLocaleTimeString(ar?'ar-JO':'en-US')}}</small><button class="ghost" :disabled="busy||refreshing" @click="load">{{refreshing?t('يتم التحديث','Refreshing…'):t('↻ تحديث البيانات','↻ Refresh')}}</button></div></div>
@@ -92,7 +93,8 @@ async function action(path:string,body:Record<string,unknown>,confirmText:string
       <section v-if="currentView==='overview'" class="metrics"><div v-for="item in cards" :key="item[0]" class="card"><small>{{t(item[1]!,item[2]!)}}</small><strong>{{metrics[item[0]!]??'—'}}</strong></div></section>
       <section v-if="currentView==='overview'" class="card"><h2>{{t('المدفوعات المعتمدة هذا الشهر','Approved payments this month')}}</h2><p class="subtle">{{t('حسب العملة، من المدفوعات التي راجعها الموظفون. ليست أرباحاً صافية.','Grouped by currency, from manually verified payments; not net profit.')}}</p><div v-if="!metrics.revenue?.length" class="subtle">{{t('لا توجد بيانات','No data')}}</div><div v-for="r in metrics.revenue??[]" :key="r.currency" class="money">{{money(r,'approved_amount_minor')}}</div></section>
       <PaymentsPanel v-if="currentView==='payments'" :ar="ar" :api-url="cfg.apiUrl" :call="api" />
-      <div v-if="currentView!=='overview'&&currentView!=='payments'" class="filter-bar"><label>{{t('ابحث في الطلبات','Search records')}}<input v-model="search" type="search" :placeholder="t('الاسم، المعرّف، السبب...','Name, ID, reason...')" /></label><label v-if="currentView==='reports'">{{t('نوع البلاغ','Report type')}}<select v-model="reportReason"><option value="all">{{t('جميع الأنواع','All reasons')}}</option><option value="harassment">{{t('إساءة','Harassment')}}</option><option value="fake_profile">{{t('حساب وهمي','Fake account')}}</option><option value="spam">{{t('رسائل مزعجة','Spam')}}</option><option value="underage">{{t('قاصر','Underage')}}</option><option value="other">{{t('أخرى','Other')}}</option></select></label><span class="filter-count">{{t('النتائج','Results')}}: {{filtered(currentView as 'verifications'|'subscriptions'|'reports').length}}</span></div>
+      <EngagementPanel v-if="currentView==='engagement'" :ar="ar" :call="api" />
+      <div v-if="['verifications','subscriptions','reports'].includes(currentView)" class="filter-bar"><label>{{t('ابحث في الطلبات','Search records')}}<input v-model="search" type="search" :placeholder="t('الاسم، المعرّف، السبب...','Name, ID, reason...')" /></label><label v-if="currentView==='reports'">{{t('نوع البلاغ','Report type')}}<select v-model="reportReason"><option value="all">{{t('جميع الأنواع','All reasons')}}</option><option value="harassment">{{t('إساءة','Harassment')}}</option><option value="fake_profile">{{t('حساب وهمي','Fake account')}}</option><option value="spam">{{t('رسائل مزعجة','Spam')}}</option><option value="underage">{{t('قاصر','Underage')}}</option><option value="other">{{t('أخرى','Other')}}</option></select></label><span class="filter-count">{{t('النتائج','Results')}}: {{filtered(currentView as 'verifications'|'subscriptions'|'reports').length}}</span></div>
       <section v-if="currentView==='verifications'" class="card"><h2>{{t('طلبات التوثيق','Verification reviews')}}</h2><p class="subtle">{{t('لا تعتمد أي حساب قبل التحقق المستقل من الهوية والعمر.','Approve only after independently checking the user’s identity and age.')}}</p><p v-if="!reviews.verifications?.length" class="subtle">{{t('لا توجد طلبات','No pending requests')}}</p>
         <article v-for="r in filtered('verifications')" :key="r.id" class="review"><div><strong>{{r.display_name}}</strong><small>{{r.user_id}} · {{r.created_at}}</small></div><label class="check"><input v-model="approval[r.id]" type="checkbox"/>{{t('تم التحقق المستقل من الهوية والعمر','Identity and age independently verified')}}</label><div class="actions"><button :disabled="busy||!approval[r.id]" @click="action('/verification/review',{requestId:r.id,decision:'approved'},t('اعتماد التوثيق؟','Approve verification?'))">{{t('اعتماد','Approve')}}</button><button class="ghost" :disabled="busy" @click="action('/verification/review',{requestId:r.id,decision:'rejected'},t('رفض الطلب؟','Reject request?'))">{{t('رفض','Reject')}}</button></div></article>
       </section>
