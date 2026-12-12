@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const route=useRoute(); const {locale,local,tr,seo}=useSakan();
+const webAppUrl=String(useRuntimeConfig().public.webAppUrl||'');
 const content:Record<string,{ar:[string,string],en:[string,string]}>={
 'about':{ar:['عن سَكَن','سَكَن منصة عربية للتعارف الجاد للبالغين بهدف الزواج. نضع الخصوصية والاحترام والتوافق المتبادل في صميم التجربة.'],en:['About SAKAN','SAKAN is a bilingual platform for adults seeking meaningful relationships with marriage in mind. Privacy, respect, and mutual choice guide our approach.']},
 'how-it-works':{ar:['كيف يعمل سَكَن؟','أنشئ ملفاً حقيقياً، حدّد تفضيلاتك، أظهر اهتمامك، وابدأ المحادثة عند وجود اهتمام متبادل.'],en:['How SAKAN Works','Build an authentic profile, set your preferences, express interest, and chat after a mutual match.']},
@@ -12,10 +13,10 @@ const content:Record<string,{ar:[string,string],en:[string,string]}>={
 'privacy':{ar:['سياسة الخصوصية','مسودة إعلامية غير نهائية: نهدف إلى الحد من عرض بياناتك الشخصية، ولا نعرض الصور الخاصة دون موافقتك. يجب اعتماد سياسة قانونية كاملة قبل الإطلاق.'],en:['Privacy Policy','Editorial placeholder, not a final legal notice. We aim to limit personal-data exposure and require consent for private photo sharing. A complete legal policy is required before launch.']},
 'terms':{ar:['الشروط والأحكام','هذه مسودة وليست شروطاً قانونية مكتملة. الخدمة للبالغين 18+ وتحظر الإساءة وانتحال الهوية. يجب اعتماد شروط رسمية قبل الإطلاق.'],en:['Terms & Conditions','Draft notice, not finalized legal terms. The service is for adults 18+ and prohibits abuse and impersonation. Final terms are required before launch.']},
 'account-deletion':{ar:['حذف حسابك','يجب إتاحة مسار موثق لحذف الحساب والبيانات عبر التطبيق قبل الإطلاق. هذه الصفحة لا توفر عملية الحذف حالياً.'],en:['Account Deletion','A verified account and personal-data deletion workflow is required before launch. This page does not currently process deletion requests.']},
-'download':{ar:['تطبيق سَكَن','تطبيق Flutter قيد التطوير لنظامي Android وiOS. روابط المتاجر الرسمية ستظهر بعد الاعتماد والنشر.'],en:['Download SAKAN','Our Flutter app is in development for Android and iOS. Official store links will be added after approval and publication.']}
+'download':{ar:['تطبيق سَكَن','استخدم سَكَن من المتصفح الآن على الكمبيوتر أو الجوال. تطبيقا Android وiOS قيد المراجعة وستظهر روابط المتاجر بعد النشر.'],en:['Get SAKAN','Use SAKAN in your browser now on a computer or phone. The Android and iOS apps are in review; store links will be added after publication.']}
 };
 const slug=String(route.params.page||'');if(!content[slug]) throw createError({statusCode:404,statusMessage:'Page not found'});
 const item=computed(()=>content[slug][locale.value]);const noindex=['privacy','terms','account-deletion','contact'].includes(slug);
 seo(item.value[0],item.value[1],{noindex});
 </script>
-<template><SiteShell><section class="section container"><div class="breadcrumbs"><NuxtLink :to="local()">{{tr('الرئيسية','Home')}}</NuxtLink> / {{item[0]}}</div><span class="pill">SAKAN</span><h1 style="font-size:clamp(32px,4vw,46px)">{{item[0]}}</h1><p class="lead">{{item[1]}}</p><NuxtLink :to="local('blog')" class="btn">{{tr('تصفح دليل سَكَن','Explore SAKAN journal')}}</NuxtLink></section></SiteShell></template>
+<template><SiteShell><section class="section container"><div class="breadcrumbs"><NuxtLink :to="local()">{{tr('الرئيسية','Home')}}</NuxtLink> / {{item[0]}}</div><span class="pill">SAKAN</span><h1 style="font-size:clamp(32px,4vw,46px)">{{item[0]}}</h1><p class="lead">{{item[1]}}</p><a v-if="slug==='download'&&webAppUrl" :href="webAppUrl" class="btn" style="margin-inline-end:12px">{{tr('افتح نسخة الويب','Open the web app')}}</a><NuxtLink :to="local('blog')" class="btn">{{tr('تصفح دليل سَكَن','Explore SAKAN journal')}}</NuxtLink></section></SiteShell></template>

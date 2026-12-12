@@ -6,7 +6,9 @@ export default defineNuxtConfig({
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3002',
       apiUrl: process.env.NUXT_PUBLIC_API_URL || 'http://localhost:3000',
-      registerUrl: process.env.NUXT_PUBLIC_REGISTER_URL || ''
+      registerUrl: process.env.NUXT_PUBLIC_REGISTER_URL || '',
+      // Hosted Flutter web app (sign up, log in, discover, chat). When set, "Get started" opens it.
+      webAppUrl: process.env.NUXT_PUBLIC_WEB_APP_URL || ''
     }
   },
   app: { head: { htmlAttrs: { lang: 'ar', dir: 'rtl' }, link: [
