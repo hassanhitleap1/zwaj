@@ -10,13 +10,14 @@ import { SubscriptionController } from './subscriptions';
 import { TrustController } from './trust';
 import { AdminController } from './admin';
 import { ArticlesController } from './articles';
+import { NotificationSettingsController } from './notification-settings';
 @Controller('health')
 class HealthController {
   @Get() health(){return {status:'ok',service:'zwaj-api'};}
 }
 @Module({
   imports:[ThrottlerModule.forRoot([{ttl:60_000,limit:120}])],
-  controllers:[HealthController,ProfileController,DiscoveryController,ChatController,SubscriptionController,TrustController,AdminController,ArticlesController],
+  controllers:[HealthController,ProfileController,DiscoveryController,ChatController,SubscriptionController,TrustController,AdminController,ArticlesController,NotificationSettingsController],
   providers:[Database,AuthGuard,{provide:APP_GUARD,useClass:ThrottlerGuard}]
 })
 export class AppModule {}

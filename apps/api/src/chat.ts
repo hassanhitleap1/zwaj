@@ -19,12 +19,29 @@ export class ChatController {
   constructor(private readonly database:Database){}
   @Get('conversations') async conversations(@UserId() userId:string){
     await this.database.active(userId);
-    return this.database.db.execute(sql`select c.id,c.created_at,case when c.member_a=${userId}::uuid then b.id else a.id end as peer_id,
-      case when c.member_a=${userId}::uuid then b.display_name else a.display_name end as peer_name,
-      (select m.content from public.messages m where m.conversation_id=c.id order by m.created_at desc,m.id desc limit 1) as last_message,
-      (select m.created_at from public.messages m where m.conversation_id=c.id order by m.created_at desc,m.id desc limit 1) as last_message_at,
-      (select count(*)::int from public.messages m where m.conversation_id=c.id and m.sender_id<>${userId}::uuid and m.created_at>coalesce((select read_at from public.message_receipts where conversation_id=c.id and user_id=${userId}::uuid),'-infinity'::timestamptz)) as unread_count
-      ${accessible(userId)} order by coalesce((select max(m.created_at) from public.messages m where m.conversation_id=c.id),c.created_at) desc,c.id limit 100`);
+    return this.database.db.execute(sql`
+      select c.id,c.created_at,
+        case when c.member_a=${userId}::uuid then b.id else a.id end as peer_id,
+        case when c.member_a=${userId}::uuid then b.display_name else a.display_name end as peer_name,
+        latest.content as last_message, latest.created_at as last_message_at,
+        (select count(*)::int from public.messages m
+         where m.conversation_id=c.id and m.sender_id<>${userId}::uuid
+           and m.created_at>coalesce(receipt.read_at,'-infinity'::timestamptz)) as unread_count
+      from public.conversations c
+      join public.profiles a on a.id=c.member_a
+      join public.profiles b on b.id=c.member_b
+      left join lateral (
+        select m.content,m.created_at from public.messages m
+        where m.conversation_id=c.id order by m.created_at desc,m.id desc limit 1
+      ) latest on true
+      left join public.message_receipts receipt
+        on receipt.conversation_id=c.id and receipt.user_id=${userId}::uuid
+      where ${userId}::uuid in (c.member_a,c.member_b)
+        and a.visible and b.visible and a.suspended_at is null and b.suspended_at is null
+        and not exists(select 1 from public.blocks x where
+          (x.blocker_id=c.member_a and x.blocked_id=c.member_b) or
+          (x.blocker_id=c.member_b and x.blocked_id=c.member_a))
+      order by coalesce(latest.created_at,c.created_at) desc,c.id limit 100`);
   }
   @Get('conversations/:id/messages') async history(@UserId() userId:string,@Param('id') rawId:string,@Query() raw:unknown){
     const cid=parse(uuid,rawId);
