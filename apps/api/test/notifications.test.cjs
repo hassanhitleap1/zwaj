@@ -63,3 +63,15 @@ test('outbox event is atomic with persisted notification and unique per notifica
   values(${events[0].id}::uuid,${A}::uuid,'message') on conflict(notification_id) do nothing`);
  assert.equal((await db.execute(sql`select id from public.notification_outbox`)).length,1);
 });
+
+test('another account cannot take ownership of a registered push token',async()=>{
+ const token='fcm-ownership-test-abcdefghijklmnopqrstuvwxyz0000';
+ await controller.registerDevice(A,{platform:'android',token});
+ await assert.rejects(()=>controller.registerDevice(B,{platform:'android',token}),error=>error.status===409);
+ assert.equal((await controller.devices(B)).length,0);
+});
+test('notification timezone must exist in IANA registry',async()=>{
+ const p={messages:true,matches:true,likes:true,verification:true,subscriptions:true,marketing:false,
+ showPrivatePreview:false,quietHoursStart:null,quietHoursEnd:null,timezone:'Mars/Olympus'};
+ await assert.rejects(()=>controller.savePreferences(A,p),error=>error.status===400);
+});
