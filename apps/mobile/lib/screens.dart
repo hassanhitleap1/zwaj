@@ -1429,10 +1429,10 @@ class PlansScreen extends StatelessWidget {
                                       'See who liked you')),
                                 Text(tr(ar, '${p['monthly_boosts']} تعزيز شهري',
                                     '${p['monthly_boosts']} monthly boosts')),
-                                Text(tr(
-                                    ar,
-                                    'الدردشة بعد التوافق والخصوصية متاحة مجاناً للجميع',
-                                    'Mutual-match chat and privacy are free for everyone')),
+                                Text(p['daily_messages'] == null
+                                    ? tr(ar, 'رسائل بلا حدود', 'Unlimited messages')
+                                    : tr(ar, '${p['daily_messages']} رسالة يومياً',
+                                        '${p['daily_messages']} messages per day')),
                                 if (p['id'] != 'free')
                                   Padding(
                                       padding: const EdgeInsets.only(top: 12),

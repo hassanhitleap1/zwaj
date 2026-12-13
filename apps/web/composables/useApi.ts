@@ -1,5 +1,6 @@
 export class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  /** `code` is the API's own English message, for screens that react to a specific refusal. */
+  constructor(public status: number, message: string, public code = '') { super(message); }
 }
 
 /** Arabic for the API's English messages; unknown ones fall back to a status message. */
@@ -12,6 +13,11 @@ const arabic: Record<string, string> = {
   'No boosts available': 'لا توجد تعزيزات متبقية',
   'Complete or reactivate your profile first': 'أكمل ملفك أو أعد تفعيله أولاً',
   'Suspended account or identity field change requires support': 'الحساب موقوف، أو تعديل بيانات الهوية يحتاج الدعم',
+  'Phone numbers are not allowed': 'ممنوع إرسال أرقام الهاتف، لا بالأرقام ولا بالكلمات',
+  'Social media accounts are not allowed': 'ممنوع تبادل حسابات السوشيال ميديا (سناب، انستغرام، فيسبوك، واتساب…)',
+  'Links are not allowed': 'ممنوع إرسال الروابط',
+  'New member message limit reached': 'حسابك جديد: يمكنك إرسال 5 رسائل فقط في كل محادثة خلال أول 7 أيام',
+  'Daily message limit reached': 'وصلت حد رسائلك اليومي. بتقدر ترسل أكثر بعضوية أعلى أو غداً.',
   'Conversation unavailable': 'المحادثة غير متاحة',
   'Not enough coins': 'رصيد العملات غير كافٍ. يمكنك شراء عملات من المحفظة.',
   'Gifts need purchased coins': 'تحتاج عملات مشتراة لإرسال الهدية',
@@ -65,7 +71,8 @@ export function useApi() {
     const result = await response.json().catch(() => null);
     if (!response.ok) {
       if (response.status === 401) { await auth.signOut(); await navigateTo(local('login')); }
-      throw new ApiError(response.status, describe(response.status, String(result?.message || '')));
+      const code = String(result?.message || '');
+      throw new ApiError(response.status, describe(response.status, code), code);
     }
     return result as T;
   }

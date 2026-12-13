@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Post, UseGuards, ForbiddenException, ConflictException, HttpException, HttpStatus } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards, BadRequestException, ForbiddenException, ConflictException, HttpException, HttpStatus } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthGuard, UserId, parse, uuid } from './common';
 import { Database } from './database';
 import { performLike } from './discovery';
+import { findContact, contactError } from './contact-guard';
 import { randomUUID } from 'node:crypto';
 import { isDuplicate } from './database';
 
@@ -128,6 +129,8 @@ export class CoinsController {
 
   @Post('priority-like') async priorityLike(@UserId() userId: string, @Body() raw: unknown) {
     const p = parse(z.object({ targetId: uuid, requestId: uuid, note: z.string().trim().min(1).max(280).optional() }).strict(), raw);
+    const contact = p.note ? findContact(p.note) : null;
+    if (contact) throw new BadRequestException(contactError[contact]);
     await this.database.active(userId);
     return this.database.db.transaction((tx: any) => performLike(tx, userId, p.targetId, { mode: 'priority', requestId: p.requestId, note: p.note }));
   }

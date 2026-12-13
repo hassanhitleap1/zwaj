@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Param, Query, UseGuards, NotFoundException, ConflictException } from '@nestjs/common';
+import { Body, Controller, Get, Post, Param, Query, UseGuards, NotFoundException, ConflictException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthGuard, UserId, parse, uuid, boundedLimit } from './common';
@@ -6,6 +6,8 @@ import { Database } from './database';
 import { pairLock } from './logic';
 import { randomUUID } from 'node:crypto';
 import { notify } from './notify';
+import { entitlementQuery } from './subscriptions';
+import { findContact, contactError } from './contact-guard';
 import { isDuplicate } from './database';
 
 export const accessible=(userId:string,cid?:string)=>sql`
@@ -16,6 +18,9 @@ export const accessible=(userId:string,cid?:string)=>sql`
   and a.visible and b.visible and a.suspended_at is null and b.suspended_at is null
   and not exists(select 1 from blocks x where
     (x.blocker_id=c.member_a and x.blocked_id=c.member_b) or (x.blocker_id=c.member_b and x.blocked_id=c.member_a))`;
+/** Anti-spam: during its first days a free member may write only a few messages in each conversation. */
+export const NEW_MEMBER_DAYS = 7;
+export const NEW_MEMBER_MESSAGES = 5;
 @Controller('chat')
 @UseGuards(AuthGuard)
 export class ChatController {
@@ -63,6 +68,20 @@ export class ChatController {
       await tx.lock(pairLock(String(candidate.member_a),String(candidate.member_b)));
       const [checked]=await tx.execute(sql`select c.member_a,c.member_b ${accessible(userId,cid)}`);
       if(!checked) throw new NotFoundException('Conversation unavailable');
+      const recent=await tx.execute(sql`select content from messages where conversation_id=${cid} and sender_id=${userId} and gift_id is null
+        and client_message_id<>${message.clientMessageId} and created_at>now(3)-interval 10 minute order by created_at desc,id desc limit 12`);
+      const contact=findContact(message.content,recent.map((m:any)=>String(m.content)));
+      if(contact) throw new BadRequestException(contactError[contact]);
+      // Daily allowance from the member's plan; the new-member cap applies to free members only.
+      await tx.lock('messages:'+userId);
+      const [ent]=await tx.execute(entitlementQuery(userId));
+      const own=sql`m.sender_id=${userId} and m.gift_id is null and m.client_message_id<>${message.clientMessageId}`;
+      const [quota]=await tx.execute(sql`select p.created_at>now(3)-interval ${NEW_MEMBER_DAYS} day as is_new,
+        (select count(*) from messages m where ${own} and m.conversation_id=${cid}) as sent_here,
+        (select count(*) from messages m where ${own} and m.created_at>=curdate()) as sent_today
+        from profiles p where p.id=${userId}`);
+      if(ent.plan_id==='free'&&Number(quota.is_new)&&Number(quota.sent_here)>=NEW_MEMBER_MESSAGES) throw new ForbiddenException('New member message limit reached');
+      if(ent.daily_messages!=null&&Number(quota.sent_today)>=Number(ent.daily_messages)) throw new ForbiddenException('Daily message limit reached');
       const id=randomUUID();
       let duplicate=false;
       try{

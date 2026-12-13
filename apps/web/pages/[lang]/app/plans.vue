@@ -49,7 +49,9 @@ async function cancel(requestId: string) {
             <li>{{ tr(`${p.daily_likes} اهتمام يومياً`, `${p.daily_likes} interests per day`) }}</li>
             <li v-if="Number(p.reveal_likes)">{{ tr('معرفة من أبدى اهتماماً', 'See who liked you') }}</li>
             <li>{{ tr(`${p.monthly_boosts} تعزيز شهري`, `${p.monthly_boosts} monthly boosts`) }}</li>
-            <li>{{ tr('الدردشة بعد التوافق والخصوصية مجانية للجميع', 'Mutual-match chat and privacy are free for everyone') }}</li>
+            <li>{{ p.daily_messages ? tr(`${p.daily_messages} رسالة يومياً`, `${p.daily_messages} messages per day`) : tr('رسائل بلا حدود', 'Unlimited messages') }}</li>
+            <li v-if="p.id === 'free'">{{ tr('في أول 7 أيام: 5 رسائل بكل محادثة', 'First 7 days: 5 messages per chat') }}</li>
+            <li>{{ tr('خيارات الخصوصية والحظر والإبلاغ مجانية للجميع', 'Privacy, blocking and reporting are free for everyone') }}</li>
           </ul>
           <span v-if="p.id === data.entitlements.plan_id" class="tag">✓ {{ tr('خطتك الحالية', 'Your plan') }}</span>
           <div v-else-if="p.id !== 'free'" class="actions">

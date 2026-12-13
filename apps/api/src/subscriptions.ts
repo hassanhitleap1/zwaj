@@ -5,7 +5,7 @@ import { AuthGuard, UserId, parse, country, uuid } from './common';
 import { Database } from './database';
 import { randomUUID } from 'node:crypto';
 export const entitlementQuery=(userId:string)=>sql`
-  select p.id as plan_id,p.name_ar,p.name_en,p.daily_likes,p.reveal_likes,p.monthly_boosts,s.ends_at
+  select p.id as plan_id,p.name_ar,p.name_en,p.daily_likes,p.daily_messages,p.reveal_likes,p.monthly_boosts,s.ends_at
   from plans p left join subscriptions s on s.id=(
     select id from subscriptions where user_id=${userId} and starts_at<=now(3) and ends_at>now(3) and revoked_at is null
     order by ends_at desc,id desc limit 1
@@ -16,7 +16,7 @@ export class SubscriptionController {
   constructor(private readonly database:Database){}
   @Get('plans') async plans(@UserId() userId:string,@Query('country') region:unknown){
     const market=parse(country,region);
-    return this.database.db.execute(sql`select p.id,p.name_ar,p.name_en,p.daily_likes,p.reveal_likes,p.monthly_boosts,r.currency,r.amount_minor,r.minor_digits
+    return this.database.db.execute(sql`select p.id,p.name_ar,p.name_en,p.daily_likes,p.daily_messages,p.reveal_likes,p.monthly_boosts,r.currency,r.amount_minor,r.minor_digits
       from plans p join plan_prices r on r.plan_id=p.id where p.active and r.country=${market} order by r.amount_minor`);
   }
   @Get('me') async current(@UserId() userId:string){

@@ -61,8 +61,15 @@ async function send() {
     if (text.value.trim() === content) text.value = '';
     pending = null;
     toBottom();
-  } catch (e) { ui.fail(e); }
+  } catch (e: any) {
+    if (e.code === 'New member message limit reached' || e.code === 'Daily message limit reached') await offerPlans(e.message);
+    else ui.fail(e);
+  }
   busy.value = false;
+}
+async function offerPlans(message: string) {
+  const open = await ui.ask({ title: tr('وصلت حد الرسائل', 'Message limit reached'), message, confirmLabel: tr('شاهد العضويات', 'See plans'), cancelLabel: tr('لاحقاً', 'Later') });
+  if (open) await navigateTo(local('app/plans'));
 }
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
