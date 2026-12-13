@@ -1,7 +1,7 @@
 # زواج | Zwaj
 
 Arabic-first, bilingual marriage platform for adults seeking serious relationships.
-**Stack:** Node.js + NestJS + Fastify + Supabase PostgreSQL/Auth (JWT)/Realtime + Drizzle ORM + Flutter.
+**Stack:** Node.js + NestJS + Fastify + MySQL/MariaDB (Drizzle SQL + mysql2) + Supabase Auth (JWT) + Flutter.
 
 ## What works in the initial MVP
 
@@ -23,16 +23,14 @@ API and deployment: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Local development
 
-Prerequisites: Node.js 22+, Flutter stable, Docker and Supabase CLI. From the repository root:
+Prerequisites: Node.js 22+, Flutter stable and MySQL/MariaDB (XAMPP MariaDB 10.4+). Sign-in still needs a Supabase Auth server (hosted or local).
 
 ```bash
-supabase start
-supabase db reset # local development only
-supabase status
 cd apps/api
 cp .env.example .env
-# Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, DATABASE_URL from your project.
+# Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. DATABASE_URL defaults to mysql://root@127.0.0.1:3306/sakan
 npm ci
+npm run migrate # creates the database and tables
 npm run dev
 ```
 
@@ -65,7 +63,7 @@ cd apps/api && npm ci && npm test
 cd ../mobile && flutter pub get && flutter analyze && flutter test
 ```
 
-Backend tests execute SQL migrations in PGlite and cover profile creation, adult validation, recommendations, matches, message idempotency, RLS, blocking, subscription entitlement and moderation, including private photo access. PGlite is a local PostgreSQL-compatible integration test, not a full hosted Supabase Realtime or payment test.
+Backend tests run the MySQL migrations in throwaway `sakan_test_*` databases on the local server (override with `TEST_DATABASE_URL`). Live chat updates and private photos are not covered: they depended on Supabase Realtime/Storage with PostgreSQL.
 
 ## Release status
 

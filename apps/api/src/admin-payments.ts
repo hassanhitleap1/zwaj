@@ -34,6 +34,13 @@ function checkStripeKeyMode(key: string, mode: 'test' | 'live') {
   if (m[2] !== mode) throw new BadRequestException(`This is a ${m[2]} key but the mode is ${mode}`);
 }
 
+async function packsWithPrices(db: any) {
+  const packs = await db.execute(sql`select id,coins,sort_order,active from coin_packs order by sort_order,coins`);
+  const prices = await db.execute(sql`select pack_id,country,currency,amount_minor,minor_digits from coin_pack_prices order by country`);
+  return packs.map((k: any) => ({ ...k, prices: prices.filter((r: any) => r.pack_id === k.id)
+    .map((r: any) => ({ country: r.country, currency: r.currency, amountMinor: r.amount_minor, minorDigits: r.minor_digits })) }));
+}
+
 @Controller('admin/payments')
 @UseGuards(AuthGuard)
 export class AdminPaymentsController {
@@ -45,16 +52,15 @@ export class AdminPaymentsController {
     return {
       // Secrets are never returned: only whether one is saved and its last 4 characters.
       providers: await db.execute(sql`select id,enabled,mode,public_config,(secret_ciphertext is not null) as has_secret,secret_hint,
-        (webhook_secret_ciphertext is not null) as has_webhook_secret,webhook_secret_hint,updated_at from public.payment_providers order by id`),
-      settings: (await db.execute(sql`select mobile_purchases_enabled,web_return_url,updated_at from public.payment_settings`))[0],
-      packs: await db.execute(sql`select k.id,k.coins,k.sort_order,k.active,coalesce(json_agg(json_build_object('country',r.country,'currency',r.currency,'amountMinor',r.amount_minor,'minorDigits',r.minor_digits) order by r.country) filter (where r.pack_id is not null),'[]') as prices
-        from public.coin_packs k left join public.coin_pack_prices r on r.pack_id=k.id group by k.id order by k.sort_order,k.coins`),
-      costs: await db.execute(sql`select action,cost,active from public.coin_costs order by action`),
-      planCoins: await db.execute(sql`select id,name_en,monthly_coins from public.plans where id<>'free' order by id`),
+        (webhook_secret_ciphertext is not null) as has_webhook_secret,webhook_secret_hint,updated_at from payment_providers order by id`),
+      settings: (await db.execute(sql`select mobile_purchases_enabled,web_return_url,updated_at from payment_settings`))[0],
+      packs: await packsWithPrices(db),
+      costs: await db.execute(sql`select action,cost,active from coin_costs order by action`),
+      planCoins: await db.execute(sql`select id,name_en,monthly_coins from plans where id<>'free' order by id`),
       recentPayments: await db.execute(sql`select id,user_id,provider,mode,kind,pack_id,plan_id,coins,amount_minor,currency,minor_digits,status,failure_code,created_at,paid_at
-        from public.payments order by created_at desc limit 50`),
-      revenue: await db.execute(sql`select provider,mode,currency,minor_digits,count(*)::int as payments,sum(amount_minor)::text as amount_minor
-        from public.payments where status='paid' and paid_at>=date_trunc('month',now()) group by provider,mode,currency,minor_digits order by provider,currency`),
+        from payments order by created_at desc limit 50`),
+      revenue: await db.execute(sql`select provider,mode,currency,minor_digits,count(*) as payments,cast(sum(amount_minor) as char) as amount_minor
+        from payments where status='paid' and paid_at>=date_format(now(3),'%Y-%m-01') group by provider,mode,currency,minor_digits order by provider,currency`),
     };
   }
 
@@ -67,7 +73,7 @@ export class AdminPaymentsController {
     if (id === 'stripe' && p.secretKey) checkStripeKeyMode(p.secretKey, p.mode);
     if (id === 'stripe' && p.webhookSecret && !p.webhookSecret.startsWith('whsec_')) throw new BadRequestException('Stripe webhook secrets start with whsec_');
     return this.database.db.transaction(async (tx: any) => {
-      const [current] = await tx.execute(sql`select secret_ciphertext,webhook_secret_ciphertext from public.payment_providers where id=${id} for update`);
+      const [current] = await tx.execute(sql`select secret_ciphertext,webhook_secret_ciphertext from payment_providers where id=${id} for update`);
       if (!current) throw new NotFoundException('Provider not found');
       let secret = current.secret_ciphertext, hint: string | null | undefined;
       if (p.secretKey === null) { secret = null; hint = null; }
@@ -78,13 +84,13 @@ export class AdminPaymentsController {
       if (p.enabled && !secret) throw new BadRequestException('Save a secret key before enabling this provider');
       // Switching mode with an old Stripe key would charge in the wrong environment.
       if (id === 'stripe' && secret && !p.secretKey) checkStripeKeyMode(decryptSecret(secret), p.mode);
-      await tx.execute(sql`update public.payment_providers set enabled=${p.enabled},mode=${p.mode},public_config=${JSON.stringify(config)}::jsonb,
+      await tx.execute(sql`update payment_providers set enabled=${p.enabled},mode=${p.mode},public_config=${JSON.stringify(config)},
         secret_ciphertext=${secret},webhook_secret_ciphertext=${webhook},
         secret_hint=${hint === undefined ? sql`secret_hint` : hint},webhook_secret_hint=${webhookHint === undefined ? sql`webhook_secret_hint` : webhookHint},
-        updated_by=${userId}::uuid,updated_at=now() where id=${id}`);
+        updated_by=${userId},updated_at=now(3) where id=${id}`);
       // The audit entry records what changed, never the secret itself.
       const changes = [p.enabled ? 'enabled' : 'disabled', p.mode, p.secretKey !== undefined ? 'secret' : '', p.webhookSecret !== undefined ? 'webhook' : ''].filter(Boolean).join(',');
-      await tx.execute(sql`insert into public.audit_logs(actor_id,action) values(${userId}::uuid,${`payment_provider:${id}:${changes}`})`);
+      await tx.execute(sql`insert into audit_logs(actor_id,action) values(${userId},${`payment_provider:${id}:${changes}`})`);
       return { id, enabled: p.enabled, mode: p.mode, hasSecret: Boolean(secret), hasWebhookSecret: Boolean(webhook) };
     });
   }
@@ -93,8 +99,8 @@ export class AdminPaymentsController {
     await this.database.admin(userId);
     const p = parse(z.object({ mobilePurchasesEnabled: z.boolean(), webReturnUrl: z.string().url().startsWith('https://').nullable() }).strict(), raw);
     await this.database.db.transaction(async (tx: any) => {
-      await tx.execute(sql`update public.payment_settings set mobile_purchases_enabled=${p.mobilePurchasesEnabled},web_return_url=${p.webReturnUrl},updated_by=${userId}::uuid,updated_at=now()`);
-      await tx.execute(sql`insert into public.audit_logs(actor_id,action) values(${userId}::uuid,${'payment_settings:update'})`);
+      await tx.execute(sql`update payment_settings set mobile_purchases_enabled=${p.mobilePurchasesEnabled},web_return_url=${p.webReturnUrl},updated_by=${userId},updated_at=now(3)`);
+      await tx.execute(sql`insert into audit_logs(actor_id,action) values(${userId},${'payment_settings:update'})`);
     });
     return { ok: true };
   }
@@ -105,11 +111,11 @@ export class AdminPaymentsController {
     const p = parse(z.object({ coins: z.number().int().min(1).max(100000), sortOrder: z.number().int().min(0).max(100).default(0), active: z.boolean(), prices: z.array(priceRow).max(30) }).strict(), raw);
     if (new Set(p.prices.map(r => r.country)).size !== p.prices.length) throw new BadRequestException('One price per country');
     await this.database.db.transaction(async (tx: any) => {
-      await tx.execute(sql`insert into public.coin_packs(id,coins,sort_order,active) values(${id},${p.coins},${p.sortOrder},${p.active})
-        on conflict(id) do update set coins=excluded.coins,sort_order=excluded.sort_order,active=excluded.active`);
-      await tx.execute(sql`delete from public.coin_pack_prices where pack_id=${id}`);
-      for (const r of p.prices) await tx.execute(sql`insert into public.coin_pack_prices values(${id},${r.country},${r.currency},${r.amountMinor},${r.minorDigits})`);
-      await tx.execute(sql`insert into public.audit_logs(actor_id,action) values(${userId}::uuid,${'coin_pack:' + id})`);
+      await tx.execute(sql`insert into coin_packs(id,coins,sort_order,active) values(${id},${p.coins},${p.sortOrder},${p.active})
+        on duplicate key update coins=values(coins),sort_order=values(sort_order),active=values(active)`);
+      await tx.execute(sql`delete from coin_pack_prices where pack_id=${id}`);
+      for (const r of p.prices) await tx.execute(sql`insert into coin_pack_prices values(${id},${r.country},${r.currency},${r.amountMinor},${r.minorDigits})`);
+      await tx.execute(sql`insert into audit_logs(actor_id,action) values(${userId},${'coin_pack:' + id})`);
     });
     return { ok: true };
   }
@@ -119,8 +125,8 @@ export class AdminPaymentsController {
     const action = parse(z.enum(['priority_like', 'extra_like', 'boost', 'reveal_likes_day']), rawAction);
     const p = parse(z.object({ cost: z.number().int().min(1).max(10000), active: z.boolean() }).strict(), raw);
     await this.database.db.transaction(async (tx: any) => {
-      await tx.execute(sql`update public.coin_costs set cost=${p.cost},active=${p.active} where action=${action}`);
-      await tx.execute(sql`insert into public.audit_logs(actor_id,action) values(${userId}::uuid,${'coin_cost:' + action})`);
+      await tx.execute(sql`update coin_costs set cost=${p.cost},active=${p.active} where action=${action}`);
+      await tx.execute(sql`insert into audit_logs(actor_id,action) values(${userId},${'coin_cost:' + action})`);
     });
     return { ok: true };
   }
@@ -130,8 +136,8 @@ export class AdminPaymentsController {
     const planId = parse(z.enum(['premium', 'gold']), rawPlan);
     const p = parse(z.object({ monthlyCoins: z.number().int().min(0).max(10000) }).strict(), raw);
     await this.database.db.transaction(async (tx: any) => {
-      await tx.execute(sql`update public.plans set monthly_coins=${p.monthlyCoins} where id=${planId}`);
-      await tx.execute(sql`insert into public.audit_logs(actor_id,action) values(${userId}::uuid,${'plan_coins:' + planId})`);
+      await tx.execute(sql`update plans set monthly_coins=${p.monthlyCoins} where id=${planId}`);
+      await tx.execute(sql`insert into audit_logs(actor_id,action) values(${userId},${'plan_coins:' + planId})`);
     });
     return { ok: true };
   }
@@ -141,14 +147,14 @@ export class AdminPaymentsController {
     await this.database.admin(userId);
     const p = parse(z.object({ userId: uuid, delta: z.number().int().min(-10000).max(10000).refine(v => v !== 0), detail: z.string().trim().min(3).max(200), requestId: uuid }).strict(), raw);
     return this.database.db.transaction(async (tx: any) => {
-      const [profile] = await tx.execute(sql`select id from public.profiles where id=${p.userId}::uuid`);
+      const [profile] = await tx.execute(sql`select id from profiles where id=${p.userId}`);
       if (!profile) throw new NotFoundException('User not found');
       if (p.delta < 0) {
-        const [w] = await tx.execute(sql`select balance from public.coin_wallets where user_id=${p.userId}::uuid for update`);
+        const [w] = await tx.execute(sql`select balance from coin_wallets where user_id=${p.userId} for update`);
         if (Number(w?.balance ?? 0) + p.delta < 0) throw new BadRequestException('Balance would go below zero');
       }
       const done = await grantCoins(tx, p.userId, p.delta, 'admin_adjust', p.requestId, p.detail, userId);
-      if (done) await tx.execute(sql`insert into public.audit_logs(actor_id,action,target_id) values(${userId}::uuid,${'coins:adjust:' + p.delta},${p.userId}::uuid)`);
+      if (done) await tx.execute(sql`insert into audit_logs(actor_id,action,target_id) values(${userId},${'coins:adjust:' + p.delta},${p.userId})`);
       return { applied: done };
     });
   }

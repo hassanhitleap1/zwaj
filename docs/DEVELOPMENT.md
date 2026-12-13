@@ -1,5 +1,10 @@
 # Development and deployment
 
+## Database: MySQL
+The API and the notification worker use MySQL/MariaDB through `mysql2`. Schema: `database/mysql/migrations`, applied with `npm run migrate` in `apps/api`. Logic that lived in PostgreSQL functions and triggers is now in `src/notify.ts`, `src/coins.ts` and `src/reminders.ts`; only small guard triggers remain (adult age, append-only ledgers). `supabase/migrations` is the previous PostgreSQL schema and is no longer applied; the PostgreSQL, RLS, Realtime and Storage notes below describe that setup. Supabase is still used for Auth only.
+
+First admin, after that account has signed in once: `insert into admins(user_id) values('ADMIN_AUTH_UUID');`
+
 ## Architecture
 Flutter -> Supabase Auth (access/refresh session) -> bearer JWT -> NestJS/Fastify API -> Drizzle/postgres-js -> Supabase PostgreSQL. For chat updates Flutter subscribes to Supabase Realtime Postgres Changes; authenticated clients can SELECT only message rows authorized by the RLS policy. All writes and business logic go through API. There is one database, not MongoDB or a second PostgreSQL service.
 

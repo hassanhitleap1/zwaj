@@ -7,8 +7,8 @@ export function useSakan() {
   const absolute = (path: string) => new URL(path, config.public.siteUrl as string).toString();
   const local = (path = '') => root.value + (path ? '/' + path.replace(/^\//, '') : '');
   const tr = (ar:string,en:string) => locale.value==='ar'?ar:en;
-  // The web app when it is deployed, otherwise the download page.
-  const startUrl = computed(() => (config.public.webAppUrl as string) || local('download'));
+  // A separately hosted web app when configured, otherwise sign-up on this site.
+  const startUrl = computed(() => (config.public.webAppUrl as string) || local('signup'));
   const seo = (title:string,description:string, opts:{image?:string;type?:string;noindex?:boolean}={}) => {
     const current = absolute(route.path);
     const translatedPath = route.path.replace(/^\/(ar|en)/,locale.value==='ar'?'/en':'/ar');

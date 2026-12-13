@@ -7,7 +7,7 @@ const {AppModule}=require('../dist/app.module');
 test('Fastify HTTP liveness and bearer JWT enforcement',async()=>{
   process.env.SUPABASE_URL='http://127.0.0.1:54321';
   process.env.SUPABASE_PUBLISHABLE_KEY='local-test-public-placeholder';
-  process.env.DATABASE_URL='postgresql://test:test@127.0.0.1:54322/test';
+  process.env.DATABASE_URL='mysql://test:test@127.0.0.1:3306/test';
   const adapter=new FastifyAdapter();
   const app=await NestFactory.create(AppModule,adapter,{logger:false});
   app.setGlobalPrefix('api/v1');

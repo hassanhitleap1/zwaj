@@ -1,10 +1,8 @@
 // Coins wallet, spending, admin provider settings, and Stripe/HyperPay fulfilment with a fake provider.
 const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
-const {readFileSync}=require('node:fs');
 const {createHmac,randomUUID,randomBytes}=require('node:crypto');
-const {PGlite}=require('@electric-sql/pglite');
-const {drizzle}=require('drizzle-orm/pglite');
+const {testDatabase}=require('./db.cjs');
 const {sql}=require('drizzle-orm');
 process.env.PAYMENT_CONFIG_KEY=randomBytes(32).toString('base64');
 process.env.PUBLIC_API_URL='https://api.zwaj.test';
@@ -16,30 +14,25 @@ const {PaymentGateway,hyperpayAmount,minorFromDecimal,verifyStripeSignature}=req
 
 const A='00000000-0000-4000-8000-0000000000a1',B='00000000-0000-4000-8000-0000000000b2',C='00000000-0000-4000-8000-0000000000c3',ADMIN='00000000-0000-4000-8000-0000000000ad';
 const HYPERPAY_ENTITY='8a8294174b7ecb28014b9699220015ca';
-let pg,db,coins,discovery,payments,adminPay,gateway,calls=[],responder=()=>({status:500,body:{}});
-const adapt=d=>({execute:async q=>(await d.execute(q)).rows,transaction:fn=>d.transaction(tx=>fn(adapt(tx)))});
+let database,db,coins,discovery,payments,adminPay,gateway,calls=[],responder=()=>({status:500,body:{}});
 const status=e=>e?.status??e?.getStatus?.();
 const balance=async id=>(await coins.wallet(id)).balance;
 
 before(async()=>{
-  pg=new PGlite();
-  await pg.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;grant usage on schema auth to authenticated;`);
-  for(const f of ['202612120001_core.sql','202612120004_notifications_performance.sql','202612120006_coins_payments.sql','202612120007_daily_habits.sql','202612120008_gifts_withdrawals.sql'])await pg.exec(readFileSync('../../supabase/migrations/'+f,'utf8'));
-  db=adapt(drizzle(pg));
-  await db.execute(sql`insert into auth.users values(${A}::uuid),(${B}::uuid),(${C}::uuid),(${ADMIN}::uuid)`);
-  await db.execute(sql`insert into public.profiles(id,display_name,birth_date,gender,country,city) values
-    (${A}::uuid,'Ahmad','1995-01-01','male','JO','Amman'),(${B}::uuid,'Sara','1996-01-01','female','JO','Amman'),
-    (${C}::uuid,'Leen','1997-01-01','female','JO','Irbid'),(${ADMIN}::uuid,'Staff','1990-01-01','male','JO','Amman')`);
-  await db.execute(sql`insert into public.admins values(${ADMIN}::uuid)`);
+  database=await testDatabase();db=database.db;
+  await db.execute(sql`insert into auth_users(id) values(${A}),(${B}),(${C}),(${ADMIN})`);
+  await db.execute(sql`insert into profiles(id,display_name,birth_date,gender,country,city) values
+    (${A},'Ahmad','1995-01-01','male','JO','Amman'),(${B},'Sara','1996-01-01','female','JO','Amman'),
+    (${C},'Leen','1997-01-01','female','JO','Irbid'),(${ADMIN},'Staff','1990-01-01','male','JO','Amman')`);
+  await db.execute(sql`insert into admins values(${ADMIN})`);
   const ctx={db,
-    active:async id=>{if(!(await db.execute(sql`select 1 from profiles where id=${id}::uuid and visible and suspended_at is null`)).length)throw Object.assign(new Error('inactive'),{status:403});},
-    admin:async id=>{if(!(await db.execute(sql`select 1 from admins where user_id=${id}::uuid`)).length)throw Object.assign(new Error('not admin'),{status:403});}};
+    active:async id=>{if(!(await db.execute(sql`select 1 from profiles where id=${id} and visible and suspended_at is null`)).length)throw Object.assign(new Error('inactive'),{status:403});},
+    admin:async id=>{if(!(await db.execute(sql`select 1 from admins where user_id=${id}`)).length)throw Object.assign(new Error('not admin'),{status:403});}};
   gateway=new PaymentGateway();
   gateway.fetch=async(url,init)=>{calls.push({url:String(url),init});const r=responder(String(url),init);return new Response(JSON.stringify(r.body),{status:r.status});};
   coins=new CoinsController(ctx);discovery=new DiscoveryController(ctx);payments=new PaymentsController(ctx,gateway);adminPay=new AdminPaymentsController(ctx);
 });
-after(async()=>pg?.close());
+after(async()=>database?.drop());
 
 test('amount helpers and Stripe signature checks',()=>{
   assert.equal(hyperpayAmount(1990,3),'1.99');
@@ -72,7 +65,7 @@ test('spending needs enough coins and a retried request is never charged twice',
   await assert.rejects(()=>coins.priorityLike(A,{targetId:B,requestId:randomUUID()}),e=>status(e)===409,'already priority');
   await assert.rejects(()=>adminPay.adjust(ADMIN,{userId:A,delta:-41,detail:'too much',requestId:randomUUID()}),e=>status(e)===400);
   // The ledger cannot be edited after the fact.
-  await assert.rejects(()=>db.execute(sql`update public.coin_ledger set delta=1000 where user_id=${A}::uuid`));
+  await assert.rejects(()=>db.execute(sql`update coin_ledger set delta=1000 where user_id=${A}`));
 });
 
 test('priority likes show first with their note once likes are revealed',async()=>{
@@ -89,15 +82,15 @@ test('priority likes show first with their note once likes are revealed',async()
 });
 
 test('extra likes past the daily limit cost coins only when asked',async()=>{
-  await db.execute(sql`update public.plans set daily_likes=1 where id='free'`);
-  await db.execute(sql`delete from public.likes where sender_id=${A}::uuid`);
+  await db.execute(sql`update plans set daily_likes=1 where id='free'`);
+  await db.execute(sql`delete from likes where sender_id=${A}`);
   await discovery.like(A,{targetId:C});
   await assert.rejects(()=>discovery.like(A,{targetId:B}),e=>status(e)===403);
   const before=await balance(A);
   const r=await discovery.like(A,{targetId:B,useCoins:true,requestId:randomUUID()});
   assert.equal(r.coinsSpent,2);assert.equal(await balance(A),before-2);
   assert.equal(r.matched,false);
-  await db.execute(sql`update public.plans set daily_likes=10 where id='free'`);
+  await db.execute(sql`update plans set daily_likes=10 where id='free'`);
 });
 
 test('boost with coins',async()=>{
@@ -120,7 +113,7 @@ test('admin provider settings never return secrets and reject unsafe changes',as
   assert.ok(!text.includes('abcdefghijklmnop')&&!text.includes('ciphertext')&&!text.includes('OGE4'),'no secret material in admin response');
   const stripe=o.providers.find(p=>p.id==='stripe');
   assert.equal(stripe.has_secret,true);assert.equal(stripe.secret_hint,'…WXYZ');assert.equal(stripe.webhook_secret_hint,'…9876');
-  const [row]=await db.execute(sql`select secret_ciphertext from public.payment_providers where id='stripe'`);
+  const [row]=await db.execute(sql`select secret_ciphertext from payment_providers where id='stripe'`);
   assert.ok(row.secret_ciphertext.startsWith('v1:')&&!row.secret_ciphertext.includes('sk_test'),'stored encrypted');
   const store=await coins.store(A);
   assert.deepEqual(store.providers.map(p=>p.id),['hyperpay','stripe']);
@@ -157,7 +150,7 @@ test('Stripe coin purchase is credited once, only from a signed webhook with mat
   const c2=await payments.checkout(C,{kind:'coins',packId:'popular',provider:'stripe',platform:'web'});
   await payments.stripeWebhook(stripeEvent('checkout.session.completed',{...session,id:'cs_test_2',amount_total:10,metadata:{payment_id:c2.paymentId}}));
   assert.equal(await balance(C),50,'amount mismatch is not credited');
-  const [p2]=await db.execute(sql`select status,failure_code from public.payments where id=${c2.paymentId}::uuid`);
+  const [p2]=await db.execute(sql`select status,failure_code from payments where id=${c2.paymentId}`);
   assert.deepEqual([p2.status,p2.failure_code],['failed','amount_mismatch']);
 });
 
@@ -189,7 +182,7 @@ test('membership bought with Stripe starts the plan and grants its coins',async(
   const c=await payments.checkout(A,{kind:'plan',planId:'premium',provider:'stripe',platform:'web'});
   const before=await balance(A);
   await payments.stripeWebhook(stripeEvent('checkout.session.completed',{id:'cs_test_plan',status:'complete',payment_status:'paid',amount_total:4990,currency:'jod',metadata:{payment_id:c.paymentId}}));
-  const [sub]=await db.execute(sql`select plan_id from public.subscriptions where user_id=${A}::uuid and revoked_at is null and ends_at>now()`);
+  const [sub]=await db.execute(sql`select plan_id from subscriptions where user_id=${A} and revoked_at is null and ends_at>now(3)`);
   assert.equal(sub.plan_id,'premium');
   assert.equal(await balance(A),before+30);
   await assert.rejects(()=>payments.checkout(A,{kind:'plan',planId:'gold',provider:'stripe',platform:'web'}),e=>status(e)===409,'already a member');

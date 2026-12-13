@@ -4,14 +4,17 @@ import { z } from 'zod';
 import { AuthGuard, UserId, parse, uuid, boundedLimit } from './common';
 import { Database } from './database';
 import { pairLock } from './logic';
+import { randomUUID } from 'node:crypto';
+import { notify } from './notify';
+import { isDuplicate } from './database';
 
 export const accessible=(userId:string,cid?:string)=>sql`
-  from public.conversations c
-  join public.profiles a on a.id=c.member_a join public.profiles b on b.id=c.member_b
-  where ${userId}::uuid in (c.member_a,c.member_b)
-  ${cid?sql`and c.id=${cid}::uuid`:sql``}
+  from conversations c
+  join profiles a on a.id=c.member_a join profiles b on b.id=c.member_b
+  where ${userId} in (c.member_a,c.member_b)
+  ${cid?sql`and c.id=${cid}`:sql``}
   and a.visible and b.visible and a.suspended_at is null and b.suspended_at is null
-  and not exists(select 1 from public.blocks x where
+  and not exists(select 1 from blocks x where
     (x.blocker_id=c.member_a and x.blocked_id=c.member_b) or (x.blocker_id=c.member_b and x.blocked_id=c.member_a))`;
 @Controller('chat')
 @UseGuards(AuthGuard)
@@ -21,24 +24,23 @@ export class ChatController {
     await this.database.active(userId);
     return this.database.db.execute(sql`
       select c.id,c.created_at,
-        case when c.member_a=${userId}::uuid then b.id else a.id end as peer_id,
-        case when c.member_a=${userId}::uuid then b.display_name else a.display_name end as peer_name,
+        case when c.member_a=${userId} then b.id else a.id end as peer_id,
+        case when c.member_a=${userId} then b.display_name else a.display_name end as peer_name,
         latest.content as last_message, latest.created_at as last_message_at,
-        (select count(*)::int from public.messages m
-         where m.conversation_id=c.id and m.sender_id<>${userId}::uuid
-           and m.created_at>coalesce(receipt.read_at,'-infinity'::timestamptz)) as unread_count
-      from public.conversations c
-      join public.profiles a on a.id=c.member_a
-      join public.profiles b on b.id=c.member_b
-      left join lateral (
-        select m.content,m.created_at from public.messages m
-        where m.conversation_id=c.id order by m.created_at desc,m.id desc limit 1
-      ) latest on true
-      left join public.message_receipts receipt
-        on receipt.conversation_id=c.id and receipt.user_id=${userId}::uuid
-      where ${userId}::uuid in (c.member_a,c.member_b)
+        (select count(*) from messages m
+         where m.conversation_id=c.id and m.sender_id<>${userId}
+           and m.created_at>coalesce(receipt.read_at,'1000-01-01')) as unread_count
+      from conversations c
+      join profiles a on a.id=c.member_a
+      join profiles b on b.id=c.member_b
+      left join messages latest on latest.id=(
+        select m.id from messages m where m.conversation_id=c.id order by m.created_at desc,m.id desc limit 1
+      )
+      left join message_receipts receipt
+        on receipt.conversation_id=c.id and receipt.user_id=${userId}
+      where ${userId} in (c.member_a,c.member_b)
         and a.visible and b.visible and a.suspended_at is null and b.suspended_at is null
-        and not exists(select 1 from public.blocks x where
+        and not exists(select 1 from blocks x where
           (x.blocker_id=c.member_a and x.blocked_id=c.member_b) or
           (x.blocker_id=c.member_b and x.blocked_id=c.member_a))
       order by coalesce(latest.created_at,c.created_at) desc,c.id limit 100`);
@@ -48,8 +50,8 @@ export class ChatController {
     const q=parse(z.object({limit:boundedLimit,before:z.string().datetime({offset:true}).optional(),beforeId:uuid.optional()}).refine(v=>!!v.before===!!v.beforeId,'Cursor requires timestamp and ID'),raw);
     const [conversation]=await this.database.db.execute(sql`select c.id ${accessible(userId,cid)}`);
     if(!conversation) throw new NotFoundException('Conversation unavailable');
-    return this.database.db.execute(sql`select id,conversation_id,sender_id,content,gift_id,created_at from public.messages
-      where conversation_id=${cid}::uuid ${q.before?sql`and (created_at,id)<(${q.before}::timestamptz,${q.beforeId}::uuid)`:sql``}
+    return this.database.db.execute(sql`select id,conversation_id,sender_id,content,gift_id,created_at from messages
+      where conversation_id=${cid} ${q.before?sql`and (created_at,id)<(${new Date(q.before)},${q.beforeId})`:sql``}
       order by created_at desc,id desc limit ${q.limit}`);
   }
   @Post('conversations/:id/messages') async send(@UserId() userId:string,@Param('id') rawId:string,@Body() raw:unknown){
@@ -58,17 +60,21 @@ export class ChatController {
     return this.database.db.transaction(async tx=>{
       const [candidate]=await tx.execute(sql`select c.member_a,c.member_b ${accessible(userId,cid)}`);
       if(!candidate) throw new NotFoundException('Conversation unavailable');
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${pairLock(String(candidate.member_a),String(candidate.member_b))},0))`);
+      await tx.lock(pairLock(String(candidate.member_a),String(candidate.member_b)));
       const [checked]=await tx.execute(sql`select c.member_a,c.member_b ${accessible(userId,cid)}`);
       if(!checked) throw new NotFoundException('Conversation unavailable');
-      const [created]=await tx.execute(sql`insert into public.messages(conversation_id,sender_id,client_message_id,content)
-        values(${cid}::uuid,${userId}::uuid,${message.clientMessageId}::uuid,${message.content}) on conflict(sender_id,client_message_id) do nothing returning id,conversation_id,sender_id,content,created_at`);
-      if(created){
+      const id=randomUUID();
+      let duplicate=false;
+      try{
+        await tx.execute(sql`insert into messages(id,conversation_id,sender_id,client_message_id,content) values(${id},${cid},${userId},${message.clientMessageId},${message.content})`);
+      }catch(error){ if(!isDuplicate(error)) throw error; duplicate=true; }
+      if(!duplicate){
         const peer=checked.member_a===userId?checked.member_b:checked.member_a;
-        await tx.execute(sql`insert into public.notifications(user_id,kind,target_id) values(${peer}::uuid,'message',${cid}::uuid)`);
+        await notify(tx,peer,'message',cid);
+        const [created]=await tx.execute(sql`select id,conversation_id,sender_id,content,created_at from messages where id=${id}`);
         return created;
       }
-      const [saved]=await tx.execute(sql`select id,conversation_id,sender_id,content,created_at from public.messages where sender_id=${userId}::uuid and client_message_id=${message.clientMessageId}::uuid`);
+      const [saved]=await tx.execute(sql`select id,conversation_id,sender_id,content,created_at from messages where sender_id=${userId} and client_message_id=${message.clientMessageId}`);
       if(saved.conversation_id!==cid||saved.content!==message.content) throw new ConflictException('Idempotency key already used');
       return saved;
     });
@@ -77,8 +83,8 @@ export class ChatController {
     const cid=parse(uuid,rawId);
     const [row]=await this.database.db.execute(sql`select c.id ${accessible(userId,cid)}`);
     if(!row) throw new NotFoundException('Conversation unavailable');
-    await this.database.db.execute(sql`insert into public.message_receipts(conversation_id,user_id) values(${cid}::uuid,${userId}::uuid)
-      on conflict(conversation_id,user_id) do update set read_at=now()`);
+    await this.database.db.execute(sql`insert into message_receipts(conversation_id,user_id) values(${cid},${userId})
+      on duplicate key update read_at=now(3)`);
     return {ok:true};
   }
 }

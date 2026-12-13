@@ -1,31 +1,21 @@
 const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
-const {readFileSync}=require('node:fs');
-const {PGlite}=require('@electric-sql/pglite');
-const {drizzle}=require('drizzle-orm/pglite');
+const {testDatabase}=require('./db.cjs');
 const {sql}=require('drizzle-orm');
 const {NotificationSettingsController}=require('../dist/notification-settings');
+const {notify}=require('../dist/notify');
 const A='00000000-0000-4000-8000-000000000001';
 const B='00000000-0000-4000-8000-000000000002';
-let pg,db,controller;
-const adapt=driver=>({execute:async q=>(await driver.execute(q)).rows});
+let database,db,controller;
 before(async()=>{
- pg=new PGlite();
- await pg.exec(`create role anon;create role authenticated;create schema auth;
- create table auth.users(id uuid primary key);
- create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
- grant usage on schema auth to authenticated;`);
- await pg.exec(readFileSync('../../supabase/migrations/202612120001_core.sql','utf8'));
- await pg.exec(readFileSync('../../supabase/migrations/202612120004_notifications_performance.sql','utf8'));
- await pg.exec(readFileSync('../../supabase/migrations/202612120007_daily_habits.sql','utf8'));
- db=adapt(drizzle(pg));
- await db.execute(sql`insert into auth.users(id) values (${A}::uuid),(${B}::uuid)`);
+ database=await testDatabase();db=database.db;
+ await db.execute(sql`insert into auth_users(id) values (${A}),(${B})`);
  // notifications.user_id references profiles, so the test users need profiles.
- await db.execute(sql`insert into public.profiles(id,display_name,birth_date,gender,country,city) values
-  (${A}::uuid,'Test A','1995-01-01','male','JO','Amman'),(${B}::uuid,'Test B','1996-01-01','female','JO','Amman')`);
+ await db.execute(sql`insert into profiles(id,display_name,birth_date,gender,country,city) values
+  (${A},'Test A','1995-01-01','male','JO','Amman'),(${B},'Test B','1996-01-01','female','JO','Amman')`);
  controller=new NotificationSettingsController({db});
 });
-after(async()=>pg?.close());
+after(async()=>database?.drop());
 test('notification preferences default to private marketing-off settings',async()=>{
  const p=await controller.preferences(A);
  assert.equal(p.marketing,false);
@@ -57,18 +47,18 @@ test('device records cannot be listed or revoked by another user',async()=>{
  assert.equal((await controller.registerDevice(A,{platform:'ios',token})).platform,'ios');
 });
 test('outbox event is atomic with persisted notification and unique per notification',async()=>{
- await db.execute(sql`insert into public.notifications(user_id,kind) values(${A}::uuid,'message')`);
- const events=await db.execute(sql`select n.id,o.notification_id,o.status from public.notifications n
-  join public.notification_outbox o on o.notification_id=n.id
-  where n.user_id=${A}::uuid`);
+ await db.transaction(tx=>notify(tx,A,'message'));
+ const events=await db.execute(sql`select n.id,o.notification_id,o.status from notifications n
+  join notification_outbox o on o.notification_id=n.id
+  where n.user_id=${A}`);
  assert.equal(events.length,1);
  assert.equal(events[0].status,'pending');
  assert.equal((await controller.unreadCount(A)).count,1);
  await controller.markRead(A,events[0].id);
  assert.equal((await controller.unreadCount(A)).count,0);
- await db.execute(sql`insert into public.notification_outbox(notification_id,user_id,kind)
-  values(${events[0].id}::uuid,${A}::uuid,'message') on conflict(notification_id) do nothing`);
- assert.equal((await db.execute(sql`select id from public.notification_outbox`)).length,1);
+ await db.execute(sql`insert into notification_outbox(notification_id,user_id,kind)
+  values(${events[0].id},${A},'message') on duplicate key update notification_id=notification_id`);
+ assert.equal((await db.execute(sql`select id from notification_outbox`)).length,1);
 });
 
 test('another account cannot take ownership of a registered push token',async()=>{

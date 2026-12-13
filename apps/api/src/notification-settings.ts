@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthGuard, UserId, parse, uuid } from './common';
 import { Database } from './database';
+import { randomUUID } from 'node:crypto';
 
 const deviceSchema=z.object({
  platform:z.enum(['android','ios']),
@@ -34,55 +35,56 @@ export class NotificationSettingsController {
  constructor(private readonly database:Database){}
  @Get('preferences') async preferences(@UserId() userId:string){
   const [row]=await this.database.db.execute(sql`
-   select messages,matches,likes,verification,subscriptions,marketing,reminders,show_private_preview as "showPrivatePreview",
-    to_char(quiet_hours_start,'HH24:MI') as "quietHoursStart",
-    to_char(quiet_hours_end,'HH24:MI') as "quietHoursEnd",timezone
-   from public.notification_preferences where user_id=${userId}::uuid`);
+   select messages,matches,likes,verification,subscriptions,marketing,reminders,show_private_preview as showPrivatePreview,
+    time_format(quiet_hours_start,'%H:%i') as quietHoursStart,
+    time_format(quiet_hours_end,'%H:%i') as quietHoursEnd,timezone
+   from notification_preferences where user_id=${userId}`);
   return row??{messages:true,matches:true,likes:true,verification:true,subscriptions:true,
    marketing:false,reminders:true,showPrivatePreview:false,quietHoursStart:null,quietHoursEnd:null,timezone:'Asia/Amman'};
  }
  @Put('preferences') async savePreferences(@UserId() userId:string,@Body() raw:unknown){
   const p=parse(preferencesSchema,raw);
-  const [row]=await this.database.db.execute(sql`
-   insert into public.notification_preferences(user_id,messages,matches,likes,verification,subscriptions,marketing,reminders,show_private_preview,quiet_hours_start,quiet_hours_end,timezone)
-   values(${userId}::uuid,${p.messages},${p.matches},${p.likes},${p.verification},${p.subscriptions},
-    ${p.marketing},${p.reminders ?? true},${p.showPrivatePreview},${p.quietHoursStart}::time,${p.quietHoursEnd}::time,${p.timezone})
-   on conflict(user_id) do update set
-    messages=excluded.messages,matches=excluded.matches,likes=excluded.likes,
-    verification=excluded.verification,subscriptions=excluded.subscriptions,
-    marketing=excluded.marketing,reminders=${p.reminders===undefined?sql`notification_preferences.reminders`:sql`excluded.reminders`},show_private_preview=excluded.show_private_preview,
-    quiet_hours_start=excluded.quiet_hours_start,quiet_hours_end=excluded.quiet_hours_end,
-    timezone=excluded.timezone,updated_at=now()
-   returning user_id`);
-  return {ok:true,userId:row.user_id};
+  await this.database.db.execute(sql`
+   insert into notification_preferences(user_id,messages,matches,likes,verification,subscriptions,marketing,reminders,show_private_preview,quiet_hours_start,quiet_hours_end,timezone)
+   values(${userId},${p.messages},${p.matches},${p.likes},${p.verification},${p.subscriptions},
+    ${p.marketing},${p.reminders ?? true},${p.showPrivatePreview},${p.quietHoursStart},${p.quietHoursEnd},${p.timezone})
+   on duplicate key update
+    messages=values(messages),matches=values(matches),likes=values(likes),
+    verification=values(verification),subscriptions=values(subscriptions),
+    marketing=values(marketing),reminders=${p.reminders===undefined?sql`reminders`:sql`values(reminders)`},show_private_preview=values(show_private_preview),
+    quiet_hours_start=values(quiet_hours_start),quiet_hours_end=values(quiet_hours_end),
+    timezone=values(timezone),updated_at=now(3)`);
+  return {ok:true,userId};
  }
  @Post('devices') async registerDevice(@UserId() userId:string,@Body() raw:unknown){
   const p=parse(deviceSchema,raw);
   // Prevent a guessed or stolen token from being silently rebound to another account.
   // A device changing accounts must first unregister its token from the old account.
   // Never return or log the raw push token.
-  const [device]=await this.database.db.execute(sql`
-   insert into public.user_devices(user_id,platform,push_token,device_label,app_version)
-   values(${userId}::uuid,${p.platform},${p.token},${p.deviceLabel??null},${p.appVersion??null})
-   on conflict(push_token) do update set platform=excluded.platform,
-    device_label=excluded.device_label,app_version=excluded.app_version,
-    enabled=true,revoked_at=null,last_seen_at=now(),updated_at=now()
-   where public.user_devices.user_id=excluded.user_id
-   returning id,platform,enabled,last_seen_at`);
-  if(!device) throw new ConflictException('Push token belongs to another account. Unregister it first.');
-  return device;
+  return this.database.db.transaction(async tx=>{
+   await tx.lock('device:'+p.token);
+   const [owner]=await tx.execute(sql`select id,user_id from user_devices where push_token_hash=sha2(${p.token},256) for update`);
+   if(owner&&owner.user_id!==userId) throw new ConflictException('Push token belongs to another account. Unregister it first.');
+   const id=owner?.id??randomUUID();
+   if(owner) await tx.execute(sql`update user_devices set platform=${p.platform},device_label=${p.deviceLabel??null},app_version=${p.appVersion??null},
+     enabled=true,revoked_at=null,last_seen_at=now(3),updated_at=now(3) where id=${id}`);
+   else await tx.execute(sql`insert into user_devices(id,user_id,platform,push_token,device_label,app_version)
+     values(${id},${userId},${p.platform},${p.token},${p.deviceLabel??null},${p.appVersion??null})`);
+   const [device]=await tx.execute(sql`select id,platform,enabled,last_seen_at from user_devices where id=${id}`);
+   return device;
+  });
  }
  @Get('devices') async devices(@UserId() userId:string){
   return this.database.db.execute(sql`
    select id,platform,device_label,app_version,enabled,last_seen_at
-   from public.user_devices
-   where user_id=${userId}::uuid and revoked_at is null order by last_seen_at desc limit 30`);
+   from user_devices
+   where user_id=${userId} and revoked_at is null order by last_seen_at desc limit 30`);
  }
  @Delete('devices/:id') async revoke(@UserId() userId:string,@Param('id') id:string){
   const deviceId=parse(uuid,id);
   await this.database.db.execute(sql`
-   update public.user_devices set enabled=false,revoked_at=now(),updated_at=now()
-   where id=${deviceId}::uuid and user_id=${userId}::uuid and revoked_at is null`);
+   update user_devices set enabled=false,revoked_at=now(3),updated_at=now(3)
+   where id=${deviceId} and user_id=${userId} and revoked_at is null`);
   return {ok:true};
  }
  @Get('inbox') async inbox(@UserId() userId:string,@Query('limit') rawLimit?:string,
@@ -91,21 +93,21 @@ export class NotificationSettingsController {
   const before=rawBefore?parse(z.string().datetime({offset:true}),rawBefore):null;
   return this.database.db.execute(sql`
    select id,kind,target_id,created_at,read_at
-   from public.notifications where user_id=${userId}::uuid
-   ${before?sql`and created_at<${before}::timestamptz`:sql``}
+   from notifications where user_id=${userId}
+   ${before?sql`and created_at<${new Date(before)}`:sql``}
    order by created_at desc,id desc limit ${limit}`);
  }
  @Get('unread-count') async unreadCount(@UserId() userId:string){
   const [row]=await this.database.db.execute(sql`
-   select count(*)::int as count from public.notifications
-   where user_id=${userId}::uuid and read_at is null`);
+   select count(*) as count from notifications
+   where user_id=${userId} and read_at is null`);
   return {count:Number(row.count)};
  }
  @Post('inbox/:id/read') async markRead(@UserId() userId:string,@Param('id') id:string){
   const notificationId=parse(uuid,id);
   await this.database.db.execute(sql`
-   update public.notifications set read_at=coalesce(read_at,now())
-   where id=${notificationId}::uuid and user_id=${userId}::uuid`);
+   update notifications set read_at=coalesce(read_at,now(3))
+   where id=${notificationId} and user_id=${userId}`);
   return {ok:true};
  }
 }

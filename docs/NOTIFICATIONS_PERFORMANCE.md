@@ -2,8 +2,8 @@
 
 ## Implemented in this feature branch
 - `notification-settings` authenticated endpoints for device registration, revocation, notification preferences, inbox and unread count.
-- Private PostgreSQL tables: `user_devices`, `notification_preferences`, `notification_outbox`.
-- Postgres AFTER INSERT trigger ensures each persisted notification also creates one outbox event **in the same DB transaction**; duplicate event records blocked by unique `notification_id`.
+- Private MySQL tables: `user_devices`, `notification_preferences`, `notification_outbox`.
+- `src/notify.ts` ensures each persisted notification also creates one outbox event **in the same DB transaction**; duplicate event records blocked by unique `notification_id`.
 - Unread notification partial index, active device index and pending outbox index.
 - Conversation listing fetches latest message once through a LATERAL join and reads receipt once rather than repeatedly loading latest message.
 - New PGlite tests for preferences, device ownership, outbox atomicity, unread count.

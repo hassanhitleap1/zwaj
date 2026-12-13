@@ -22,37 +22,44 @@ const prefsSchema=z.object({
 export class ProfileController {
   constructor(private readonly database:Database){}
   @Get('me') async get(@UserId() userId:string){
-    const [profile]=await this.database.db.execute(sql`select p.*, extract(year from age(p.birth_date))::int as age from public.profiles p where id=${userId}::uuid`);
+    const [profile]=await this.database.db.execute(sql`select p.*, timestampdiff(year,p.birth_date,curdate()) as age from profiles p where id=${userId}`);
     if(!profile) throw new NotFoundException('Profile not created');
-    const [preferences]=await this.database.db.execute(sql`select min_age,max_age,countries from public.preferences where user_id=${userId}::uuid`);
+    const [preferences]=await this.database.db.execute(sql`select min_age,max_age,countries from preferences where user_id=${userId}`);
     return {profile,preferences};
   }
   @Put('me') async put(@UserId() userId:string,@Body() raw:unknown){
     const p=parse(profileSchema,raw);
-    const [profile]=await this.database.db.execute(sql`
-      insert into public.profiles(id,display_name,birth_date,gender,country,city,bio,marital_status,goals,interests,visible)
-      values(${userId}::uuid,${p.displayName},${p.birthDate}::date,${p.gender},${p.country},${p.city},${p.bio},${p.maritalStatus},${p.goals},array(select jsonb_array_elements_text(${JSON.stringify(p.interests)}::jsonb)),${p.visible})
-      on conflict(id) do update set display_name=excluded.display_name,country=excluded.country,city=excluded.city,bio=excluded.bio,
-      marital_status=excluded.marital_status,goals=excluded.goals,interests=excluded.interests,visible=excluded.visible,updated_at=now()
-      where profiles.suspended_at is null and profiles.birth_date=excluded.birth_date and profiles.gender=excluded.gender
-      returning *`);
-    if(!profile) throw new ForbiddenException('Suspended account or identity field change requires support');
-    await this.database.db.execute(sql`insert into public.preferences(user_id) values(${userId}::uuid) on conflict do nothing`);
-    return {profile};
+    return this.database.db.transaction(async tx=>{
+      await tx.lock('profile:'+userId);
+      const interests=JSON.stringify(p.interests);
+      const [current]=await tx.execute(sql`select suspended_at,date_format(birth_date,'%Y-%m-%d') as birth_day,gender from profiles where id=${userId} for update`);
+      if(!current) await tx.execute(sql`
+        insert into profiles(id,display_name,birth_date,gender,country,city,bio,marital_status,goals,interests,visible)
+        values(${userId},${p.displayName},${p.birthDate},${p.gender},${p.country},${p.city},${p.bio},${p.maritalStatus},${p.goals},${interests},${p.visible})`);
+      else {
+        if(current.suspended_at||current.birth_day!==p.birthDate||current.gender!==p.gender) throw new ForbiddenException('Suspended account or identity field change requires support');
+        await tx.execute(sql`update profiles set display_name=${p.displayName},country=${p.country},city=${p.city},bio=${p.bio},
+          marital_status=${p.maritalStatus},goals=${p.goals},interests=${interests},visible=${p.visible},updated_at=now(3) where id=${userId}`);
+      }
+      await tx.execute(sql`insert into preferences(user_id) values(${userId}) on duplicate key update user_id=user_id`);
+      const [profile]=await tx.execute(sql`select * from profiles where id=${userId}`);
+      return {profile};
+    });
   }
   @Post('photo-visibility') async photoVisibility(@UserId() userId:string,@Body() raw:unknown){
     const {visibility}=parse(z.object({visibility:z.enum(['private','matches'])}).strict(),raw);
-    const [profile]=await this.database.db.execute(sql`update public.profiles set photo_visibility=${visibility},updated_at=now()
-      where id=${userId}::uuid and suspended_at is null returning photo_visibility`);
+    await this.database.db.execute(sql`update profiles set photo_visibility=${visibility},updated_at=now(3) where id=${userId} and suspended_at is null`);
+    const [profile]=await this.database.db.execute(sql`select photo_visibility from profiles where id=${userId} and suspended_at is null`);
     if(!profile) throw new ForbiddenException('Profile unavailable');
     return profile;
   }
   @Put('preferences') async preferences(@UserId() userId:string,@Body() raw:unknown){
     await this.database.active(userId);
     const p=parse(prefsSchema,raw);
-    const [preferences]=await this.database.db.execute(sql`
-      insert into public.preferences(user_id,min_age,max_age,countries) values(${userId}::uuid,${p.minAge},${p.maxAge},array(select jsonb_array_elements_text(${JSON.stringify(p.countries)}::jsonb)))
-      on conflict(user_id) do update set min_age=excluded.min_age,max_age=excluded.max_age,countries=excluded.countries returning min_age,max_age,countries`);
+    await this.database.db.execute(sql`
+      insert into preferences(user_id,min_age,max_age,countries) values(${userId},${p.minAge},${p.maxAge},${JSON.stringify(p.countries)})
+      on duplicate key update min_age=values(min_age),max_age=values(max_age),countries=values(countries)`);
+    const [preferences]=await this.database.db.execute(sql`select min_age,max_age,countries from preferences where user_id=${userId}`);
     return {preferences};
   }
 }

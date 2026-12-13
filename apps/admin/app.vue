@@ -2,13 +2,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 const cfg = useRuntimeConfig().public;
 const ar = ref(true);
-const currentView = ref<'overview'|'verifications'|'subscriptions'|'reports'|'payments'|'engagement'|'gifts'>('overview');
+const currentView = ref<'overview'|'verifications'|'subscriptions'|'reports'|'payments'|'engagement'|'gifts'|'users'>('overview');
 const search = ref('');
 const reportReason = ref('all');
 const refreshing = ref(false);
 const lastUpdated = ref<Date|null>(null);
 const sections = [
   {id:'overview',ar:'نظرة عامة',en:'Overview',icon:'◫'},
+  {id:'users',ar:'المستخدمون',en:'Users',icon:'☺'},
   {id:'verifications',ar:'طلبات التوثيق',en:'Verification',icon:'✓'},
   {id:'subscriptions',ar:'الاشتراكات',en:'Subscriptions',icon:'◇'},
   {id:'reports',ar:'السلامة والبلاغات',en:'Safety & Reports',icon:'⚑'},
@@ -59,10 +60,12 @@ async function load(){
   catch(e){error.value=err(e);}
   finally{refreshing.value=false;}
 }
+// Staff may sign in with a phone number; it is stored as this address (see apps/api/seed-admin.cjs).
+const loginEmail=(value:string)=>{const v=value.trim();return /^\d{9,15}$/.test(v)?v+'@phone.sakan.app':v;};
 async function login(){
   if(!client)return;
   busy.value=true;error.value='';
-  try{const {error:e}=await client.auth.signInWithPassword({email:email.value,password:password.value});if(e)throw e;password.value='';signedIn.value=true;await load();}
+  try{const {error:e}=await client.auth.signInWithPassword({email:loginEmail(email.value),password:password.value});if(e)throw e;password.value='';signedIn.value=true;await load();}
   catch(e){error.value=err(e);}finally{busy.value=false;}
 }
 async function logout(){
@@ -81,7 +84,7 @@ async function action(path:string,body:Record<string,unknown>,confirmText:string
     <header><div class="brand"><span class="mark">♡</span><div><strong>سَكَن <span class="english-name">SAKAN</span></strong><small>{{ t('لوحة إدارة المنصة','Operations dashboard') }}</small></div></div><div class="actions"><button class="ghost" @click="ar=!ar">{{ar?'English':'العربية'}}</button><button v-if="signedIn" class="ghost" @click="logout">{{t('خروج','Sign out')}}</button></div></header>
     <main v-if="!signedIn" class="signin">
       <section class="hero"><span class="eyebrow">{{t('إدارة موثوقة','Trusted operations')}}</span><h1>{{t('الثقة أولاً.','Trust comes first.')}}</h1><p>{{t('مراجعة الطلبات والبلاغات ومتابعة الأداء من مكان واحد.','Review requests, safeguard members and monitor real performance in one place.')}}</p></section>
-      <form class="card form" @submit.prevent="login"><h2>{{t('تسجيل دخول الموظفين','Staff sign in')}}</h2><label>{{t('البريد الإلكتروني','Email')}}<input v-model="email" type="email" required autocomplete="username"/></label><label>{{t('كلمة المرور','Password')}}<input v-model="password" type="password" required autocomplete="current-password"/></label><button :disabled="busy">{{t('دخول','Sign in')}}</button><p v-if="error" class="error" role="alert">{{error}}</p><small>{{t('الدخول للحسابات المصرّح لها إدارياً فقط.','Only explicitly authorized admin accounts can access these tools.')}}</small></form>
+      <form class="card form" @submit.prevent="login"><h2>{{t('تسجيل دخول الموظفين','Staff sign in')}}</h2><label>{{t('رقم الهاتف أو البريد الإلكتروني','Phone or email')}}<input v-model="email" type="text" dir="ltr" required autocomplete="username"/></label><label>{{t('كلمة المرور','Password')}}<input v-model="password" type="password" required autocomplete="current-password"/></label><button :disabled="busy">{{t('دخول','Sign in')}}</button><p v-if="error" class="error" role="alert">{{error}}</p><small>{{t('الدخول للحسابات المصرّح لها إدارياً فقط.','Only explicitly authorized admin accounts can access these tools.')}}</small></form>
     </main>
     <main v-else class="admin-main">
       <nav class="workspace-nav" :aria-label="t('أقسام لوحة الإدارة','Admin sections')">
@@ -95,6 +98,7 @@ async function action(path:string,body:Record<string,unknown>,confirmText:string
       <section v-if="currentView==='overview'" class="card"><h2>{{t('المدفوعات المعتمدة هذا الشهر','Approved payments this month')}}</h2><p class="subtle">{{t('حسب العملة، من المدفوعات التي راجعها الموظفون. ليست أرباحاً صافية.','Grouped by currency, from manually verified payments; not net profit.')}}</p><div v-if="!metrics.revenue?.length" class="subtle">{{t('لا توجد بيانات','No data')}}</div><div v-for="r in metrics.revenue??[]" :key="r.currency" class="money">{{money(r,'approved_amount_minor')}}</div></section>
       <PaymentsPanel v-if="currentView==='payments'" :ar="ar" :api-url="cfg.apiUrl" :call="api" />
       <EngagementPanel v-if="currentView==='engagement'" :ar="ar" :call="api" />
+      <UsersPanel v-if="currentView==='users'" :ar="ar" :call="api" />
       <GiftsPanel v-if="currentView==='gifts'" :ar="ar" :call="api" />
       <div v-if="['verifications','subscriptions','reports'].includes(currentView)" class="filter-bar"><label>{{t('ابحث في الطلبات','Search records')}}<input v-model="search" type="search" :placeholder="t('الاسم، المعرّف، السبب...','Name, ID, reason...')" /></label><label v-if="currentView==='reports'">{{t('نوع البلاغ','Report type')}}<select v-model="reportReason"><option value="all">{{t('جميع الأنواع','All reasons')}}</option><option value="harassment">{{t('إساءة','Harassment')}}</option><option value="fake_profile">{{t('حساب وهمي','Fake account')}}</option><option value="spam">{{t('رسائل مزعجة','Spam')}}</option><option value="underage">{{t('قاصر','Underage')}}</option><option value="other">{{t('أخرى','Other')}}</option></select></label><span class="filter-count">{{t('النتائج','Results')}}: {{filtered(currentView as 'verifications'|'subscriptions'|'reports').length}}</span></div>
       <section v-if="currentView==='verifications'" class="card"><h2>{{t('طلبات التوثيق','Verification reviews')}}</h2><p class="subtle">{{t('لا تعتمد أي حساب قبل التحقق المستقل من الهوية والعمر.','Approve only after independently checking the user’s identity and age.')}}</p><p v-if="!reviews.verifications?.length" class="subtle">{{t('لا توجد طلبات','No pending requests')}}</p>

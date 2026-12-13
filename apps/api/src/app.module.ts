@@ -16,6 +16,8 @@ import { PaymentsController } from './payments';
 import { AdminPaymentsController } from './admin-payments';
 import { PaymentGateway } from './payment-gateway';
 import { EngagementController, AdminEngagementController } from './engagement';
+import { PhotosController } from './photos';
+import { AdminUsersController } from './admin-users';
 import { GiftsController, EarningsController, AdminGiftsController } from './gifts';
 @Controller('health')
 class HealthController {
@@ -23,7 +25,7 @@ class HealthController {
 }
 @Module({
   imports:[ThrottlerModule.forRoot([{ttl:60_000,limit:120}])],
-  controllers:[HealthController,ProfileController,DiscoveryController,ChatController,SubscriptionController,TrustController,AdminController,ArticlesController,NotificationSettingsController,CoinsController,PaymentsController,AdminPaymentsController,EngagementController,AdminEngagementController,GiftsController,EarningsController,AdminGiftsController],
+  controllers:[HealthController,ProfileController,DiscoveryController,ChatController,SubscriptionController,TrustController,AdminController,ArticlesController,NotificationSettingsController,CoinsController,PaymentsController,AdminPaymentsController,EngagementController,AdminEngagementController,GiftsController,EarningsController,AdminGiftsController,PhotosController,AdminUsersController],
   providers:[Database,AuthGuard,PaymentGateway,{provide:APP_GUARD,useClass:ThrottlerGuard}]
 })
 export class AppModule {}

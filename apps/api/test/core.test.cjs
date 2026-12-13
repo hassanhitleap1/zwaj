@@ -1,8 +1,6 @@
 const {test, before, after} = require('node:test');
 const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
-const {PGlite} = require('@electric-sql/pglite');
-const {drizzle} = require('drizzle-orm/pglite');
+const {testDatabase}=require('./db.cjs');
 const {sql} = require('drizzle-orm');
 const {ProfileController}=require('../dist/profiles');
 const {DiscoveryController}=require('../dist/discovery');
@@ -14,39 +12,15 @@ const {canonicalPair,toMinor}=require('../dist/logic');
 
 const A='00000000-0000-4000-8000-000000000001',B='00000000-0000-4000-8000-000000000002',C='00000000-0000-4000-8000-000000000003',ADMIN='00000000-0000-4000-8000-000000000004';
 const messageId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-let pg,db,profiles,discovery,chat,trust,billing,admin,conversationId;
-const rowSet=r=>r.rows;
-// Adapt PGlite's results to the production postgres-js row-array shape.
-function adapt(driver){
-  return {execute:async q=>rowSet(await driver.execute(q)),transaction:fn=>driver.transaction(tx=>fn(adapt(tx)))};
-}
+let database,db,profiles,discovery,chat,trust,billing,admin,conversationId;
 before(async()=>{
-  pg=new PGlite();
-  await pg.exec(`
-    create role anon; create role authenticated; create schema auth;
-    create table auth.users(id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-    grant usage on schema auth to authenticated;
-    create schema storage;
-    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);
-    create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
-    alter table storage.objects enable row level security;
-    grant usage on schema storage to authenticated;
-    grant select,insert,update,delete on storage.objects to authenticated;
-  `);
-  await pg.exec(readFileSync('../../supabase/migrations/202612120001_core.sql','utf8'));
-  await pg.exec(readFileSync('../../supabase/migrations/202612120002_private_photos.sql','utf8'));
-  await pg.exec(readFileSync('../../supabase/migrations/202612120006_coins_payments.sql','utf8'));
-  await pg.exec(readFileSync('../../supabase/migrations/202612120004_notifications_performance.sql','utf8'));
-  await pg.exec(readFileSync('../../supabase/migrations/202612120007_daily_habits.sql','utf8'));
-  await pg.exec(readFileSync('../../supabase/migrations/202612120008_gifts_withdrawals.sql','utf8'));
-  db=adapt(drizzle(pg));
-  for(const id of [A,B,C,ADMIN])await db.execute(sql`insert into auth.users values(${id}::uuid)`);
-  await db.execute(sql`insert into public.admins values(${ADMIN}::uuid)`);
-  const ctx={db,active:async id=>{const rows=await db.execute(sql`select id from profiles where id=${id}::uuid and visible and suspended_at is null`); if(!rows.length)throw new Error('inactive');},admin:async id=>{const rows=await db.execute(sql`select user_id from admins where user_id=${id}::uuid`);if(!rows.length)throw new Error('not admin');}};
+  database=await testDatabase();db=database.db;
+  for(const id of [A,B,C,ADMIN])await db.execute(sql`insert into auth_users(id) values(${id})`);
+  await db.execute(sql`insert into admins values(${ADMIN})`);
+  const ctx={db,active:async id=>{const rows=await db.execute(sql`select id from profiles where id=${id} and visible and suspended_at is null`); if(!rows.length)throw new Error('inactive');},admin:async id=>{const rows=await db.execute(sql`select user_id from admins where user_id=${id}`);if(!rows.length)throw new Error('not admin');}};
   profiles=new ProfileController(ctx);discovery=new DiscoveryController(ctx);chat=new ChatController(ctx);trust=new TrustController(ctx);billing=new SubscriptionController(ctx);admin=new AdminController(ctx);
 });
-after(async()=>{await pg.close();});
+after(async()=>{await database?.drop();});
 test('canonical pair and currency minor units',()=>{assert.deepEqual(canonicalPair(B,A),[A,B]);assert.throws(()=>canonicalPair(A,A));assert.equal(toMinor(4.99,3),4990);});
 test('profiles, adult validation and mutual preferences',async()=>{
   const base={birthDate:'1996-01-01',country:'JO',city:'Amman',interests:['Travel']};
@@ -78,38 +52,21 @@ test('chat membership, idempotency, unread count and durable read receipt',async
   await chat.read(B,conversationId);
   assert.equal((await chat.conversations(B))[0].unread_count,0);
 });
-test('private photos require owner or explicit mutual-match permission',async()=>{
-  await pg.exec('set role authenticated');
-  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[A]);
-  await pg.query("insert into storage.objects(bucket_id,name) values('profile-photos',$1)",[A+'/avatar.jpg']);
-  await assert.rejects(()=>pg.query("insert into storage.objects(bucket_id,name) values('profile-photos',$1)",[B+'/avatar.jpg']),/row-level security/);
-  assert.equal((await pg.query("select id from storage.objects")).rows.length,1);
-  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[B]);
-  assert.equal((await pg.query("select id from storage.objects")).rows.length,0);
-  await pg.exec('reset role');
-  await profiles.photoVisibility(A,{visibility:'matches'});
-  await pg.exec('set role authenticated');
-  assert.equal((await pg.query("select id from storage.objects")).rows.length,1);
-  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[C]);
-  assert.equal((await pg.query("select id from storage.objects")).rows.length,0);
-  await pg.exec('reset role');
-});
-test('RLS prevents outsider read and all direct writes; block revokes chat access',async()=>{
-  await pg.exec("set role authenticated");
-  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[C]);
-  assert.equal((await pg.query('select id from public.messages')).rows.length,0);
-  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[B]);
-  assert.equal((await pg.query('select id from public.messages')).rows.length,1);
-  await assert.rejects(()=>pg.query('delete from public.messages'),/permission denied/);
-  await pg.exec('reset role');
+test('photo sharing is opt-in and a block revokes chat access',async()=>{
+  assert.equal((await profiles.photoVisibility(A,{visibility:'matches'})).photo_visibility,'matches');
+  assert.equal((await profiles.photoVisibility(A,{visibility:'matches'})).photo_visibility,'matches','repeating it is not an error');
+  await trust.block(B,{targetId:A});
   await trust.block(B,{targetId:A});
   await assert.rejects(()=>chat.history(A,conversationId,{}),e=>e.status===404);
-  await pg.exec('set role authenticated');
-  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[A]);
-  assert.equal((await pg.query('select id from public.messages')).rows.length,0);
-  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[B]);
-  assert.equal((await pg.query("select id from storage.objects")).rows.length,0);
-  await pg.exec('reset role');
+  assert.equal((await chat.conversations(B)).length,0);
+});
+test('results keep the API types clients rely on',async()=>{
+  const {profile,preferences}=await profiles.get(A);
+  assert.equal(profile.visible,true);
+  assert.equal(profile.display_name,'Ahmad');
+  assert.deepEqual(profile.interests,['Travel']);
+  assert.deepEqual(preferences.countries,['JO']);
+  assert.ok(profile.created_at instanceof Date);
 });
 test('plans, manual review, no payment self-grant, boosts and audit',async()=>{
   assert.equal((await billing.current(A)).entitlements.plan_id,'free');

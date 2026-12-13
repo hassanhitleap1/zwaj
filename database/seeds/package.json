@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "dotenv": "^16.4.7",
-    "postgres": "^3.4.5"
+    "mysql2": "^3.11.0"
   },
   "devDependencies": {
     "tsx": "^4.20.0"

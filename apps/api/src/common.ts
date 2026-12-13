@@ -2,6 +2,8 @@ import { BadRequestException, UnauthorizedException, CanActivate, ExecutionConte
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { FastifyRequest } from 'fastify';
+import { sql } from 'drizzle-orm';
+import { Database } from './database';
 
 export function required(name: string): string {
   const value = process.env[name];
@@ -13,7 +15,7 @@ export function parse<T>(schema: z.ZodType<T>, data: unknown): T {
   if (!result.success) throw new BadRequestException({ message: 'Invalid input', issues: result.error.issues.map(i=>({path:i.path.join('.'),message:i.message})) });
   return result.data;
 }
-export const uuid = z.string().uuid();
+export const uuid = z.string().uuid().transform(v=>v.toLowerCase());
 export const country = z.string().regex(/^[A-Z]{2}$/);
 export const dob = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{
   const d=new Date(s+'T00:00:00Z');
@@ -26,6 +28,7 @@ export const boundedLimit = z.coerce.number().int().min(1).max(100).default(30);
 type AuthRequest = FastifyRequest & { userId?: string };
 @Injectable()
 export class AuthGuard implements CanActivate {
+  constructor(private readonly database: Database) {}
   private auth = createClient(required('SUPABASE_URL'),required('SUPABASE_PUBLISHABLE_KEY'), {auth:{persistSession:false, autoRefreshToken:false}});
   async canActivate(context: ExecutionContext) {
     const req = context.switchToHttp().getRequest<AuthRequest>();
@@ -35,6 +38,8 @@ export class AuthGuard implements CanActivate {
     const {data,error} = await this.auth.auth.getUser(header.slice(7));
     if(error || !data.user) throw new UnauthorizedException('Invalid or expired token');
     req.userId=data.user.id;
+    // Supabase keeps the account; MySQL needs its id for foreign keys.
+    await this.database.db.execute(sql`insert into auth_users(id) values(${data.user.id}) on duplicate key update id=id`);
     return true;
   }
 }
