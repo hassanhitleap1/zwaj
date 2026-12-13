@@ -32,6 +32,17 @@ test('profiles, adult validation and mutual preferences',async()=>{
   const list=await discovery.recommend(A,10);
   assert.equal(list.length,1);assert.equal(list[0].id,B);assert.equal(list[0].birth_date,undefined);
   assert.equal(list[0].recommendation_score,90);
+  // Extended matrimonial answers are optional and never appear in discovery results.
+  await profiles.put(A,{...base,displayName:'Ahmad',gender:'male',heightCm:179,weightKg:77,
+    profession:'Engineer',nationality:'JO',educationLevel:'bachelor',
+    marriageType:'traditional',acceptsPolygamy:'no',religion:'',visible:true});
+  const own=await profiles.get(A);
+  assert.equal(own.profile.height_cm,179);
+  assert.equal(own.profile.education_level,'bachelor');
+  const discoveryRows=await discovery.recommend(A,10);
+  assert.equal(discoveryRows[0].religion,undefined);
+  assert.equal(discoveryRows[0].accepts_polygamy,undefined);
+  await assert.rejects(()=>profiles.put(A,{...base,displayName:'Ahmad',gender:'male',heightCm:99}));
 });
 test('free users see real like counts, mutual interest creates a single chat',async()=>{
   assert.equal((await discovery.like(A,{targetId:B})).matched,false);
