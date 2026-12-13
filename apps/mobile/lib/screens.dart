@@ -222,9 +222,12 @@ class _ProfileEditorState extends State<ProfileEditor> {
       city = TextEditingController(),
       bio = TextEditingController(),
       goals = TextEditingController(),
-      interests = TextEditingController();
+      interests = TextEditingController(),
+      height = TextEditingController(), weight = TextEditingController(),
+      profession = TextEditingController(), religion = TextEditingController();
   DateTime? birth;
   String gender = 'male', country = 'JO', marital = 'single';
+  String nationality = '', education = '', marriageType = '', polygamy = '', hijab = '';
   bool visible = true, busy = false;
   @override
   void initState() {
@@ -241,12 +244,17 @@ class _ProfileEditorState extends State<ProfileEditor> {
       country = s(p['country']);
       marital = s(p['marital_status']);
       visible = p['visible'] == true;
+      height.text = s(p['height_cm']); weight.text = s(p['weight_kg']);
+      profession.text = s(p['profession']); religion.text = s(p['religion']);
+      nationality = s(p['nationality']); education = s(p['education_level']);
+      marriageType = s(p['marriage_type']); polygamy = s(p['accepts_polygamy']);
+      hijab = s(p['hijab_preference']);
     }
   }
 
   @override
   void dispose() {
-    for (final c in [name, city, bio, goals, interests]) {
+    for (final c in [name, city, bio, goals, interests, height, weight, profession, religion]) {
       c.dispose();
     }
     super.dispose();
@@ -274,6 +282,15 @@ class _ProfileEditorState extends State<ProfileEditor> {
             .where((x) => x.isNotEmpty)
             .toList(),
         'maritalStatus': marital,
+        'heightCm': height.text.trim().isEmpty ? null : int.tryParse(height.text.trim()),
+        'weightKg': weight.text.trim().isEmpty ? null : int.tryParse(weight.text.trim()),
+        'profession': profession.text.trim().isEmpty ? null : profession.text.trim(),
+        'religion': religion.text.trim().isEmpty ? null : religion.text.trim(),
+        'nationality': nationality.isEmpty ? null : nationality,
+        'educationLevel': education.isEmpty ? null : education,
+        'marriageType': marriageType.isEmpty ? null : marriageType,
+        'acceptsPolygamy': polygamy.isEmpty ? null : polygamy,
+        'hijabPreference': gender == 'female' && hijab.isNotEmpty ? hijab : null,
         'visible': visible
       });
       if (mounted) widget.onSaved();
@@ -374,6 +391,74 @@ class _ProfileEditorState extends State<ProfileEditor> {
               ],
               onChanged: (v) => setState(() => marital = v!)),
           const SizedBox(height: 10),
+
+          const SizedBox(height: 22),
+          Text(tr(ar, 'معلومات إضافية اختيارية', 'Optional matrimonial details'), style: const TextStyle(fontSize:20,fontWeight:FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(tr(ar, 'لا تظهر هذه الإجابات للآخرين تلقائياً. يمكنك ترك أي منها فارغاً.', 'These sensitive answers are optional and not automatically shared.')),
+          const SizedBox(height: 12),
+          TextField(controller: height, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr(ar,'الطول (سم)','Height (cm)'))),
+          const SizedBox(height: 10),
+          TextField(controller: weight, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr(ar,'الوزن (كغ)','Weight (kg)'))),
+          const SizedBox(height: 10),
+          TextField(controller: profession, maxLength: 100, decoration: InputDecoration(labelText: tr(ar,'المهنة','Profession'))),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            value: nationality,
+            decoration: InputDecoration(labelText: tr(ar,'الجنسية','Nationality')),
+            items: [
+              DropdownMenuItem(value:'',child: Text(tr(ar,'غير محدد','Not specified'))),
+              DropdownMenuItem(value:'JO',child: Text(tr(ar,'الأردن','Jordan'))),
+              DropdownMenuItem(value:'SA',child: Text(tr(ar,'السعودية','Saudi Arabia'))),
+              DropdownMenuItem(value:'AE',child: Text(tr(ar,'الإمارات','UAE')))
+            ],
+            onChanged:(v)=>setState(()=>nationality=v??'')),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            value: education,
+            decoration: InputDecoration(labelText: tr(ar,'المستوى التعليمي','Education')),
+            items: [
+              DropdownMenuItem(value:'',child: Text(tr(ar,'غير محدد','Not specified'))),
+              for(final v in ['secondary','diploma','bachelor','master','doctorate','other'])
+                DropdownMenuItem(value:v,child:Text(ar?{
+                'secondary':'ثانوي','diploma':'دبلوم','bachelor':'بكالوريوس',
+                'master':'ماجستير','doctorate':'دكتوراه','other':'أخرى'}[v]!:v))
+            ],onChanged:(v)=>setState(()=>education=v??'')),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            value: marriageType,
+            decoration: InputDecoration(labelText: tr(ar,'نوع الزواج','Marriage type')),
+            items: [
+              DropdownMenuItem(value:'',child:Text(tr(ar,'غير محدد','Not specified'))),
+              DropdownMenuItem(value:'traditional',child:Text(tr(ar,'تقليدي','Traditional'))),
+              DropdownMenuItem(value:'special_conditions',child:Text(tr(ar,'شروط متفق عليها','Agreed conditions'))),
+              DropdownMenuItem(value:'discuss',child:Text(tr(ar,'قابل للنقاش','Open to discussion')))
+            ],onChanged:(v)=>setState(()=>marriageType=v??'')),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            value: polygamy,
+            decoration: InputDecoration(labelText: tr(ar,'الموقف من التعدد','Polygamy preference')),
+            items: [
+              DropdownMenuItem(value:'',child:Text(tr(ar,'غير محدد','Not specified'))),
+              DropdownMenuItem(value:'yes',child:Text(tr(ar,'موافق','Accept'))),
+              DropdownMenuItem(value:'no',child:Text(tr(ar,'غير موافق','Do not accept'))),
+              DropdownMenuItem(value:'discuss',child:Text(tr(ar,'للنقاش','Discuss')))
+            ],onChanged:(v)=>setState(()=>polygamy=v??'')),
+          if(gender=='female') ...[
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: hijab,
+              decoration: InputDecoration(labelText: tr(ar,'الحجاب (اختياري)','Hijab (optional)')),
+              items: [
+                DropdownMenuItem(value:'',child:Text(tr(ar,'غير محدد','Not specified'))),
+                DropdownMenuItem(value:'wears',child:Text(tr(ar,'محجبة','Wears hijab'))),
+                DropdownMenuItem(value:'does_not_wear',child:Text(tr(ar,'غير محجبة','Does not wear hijab'))),
+                DropdownMenuItem(value:'prefer_not_to_say',child:Text(tr(ar,'لا أرغب بالإجابة','Prefer not to say')))
+              ],onChanged:(v)=>setState(()=>hijab=v??'')),
+          ],
+          const SizedBox(height: 10),
+          TextField(controller: religion, maxLength: 40, decoration: InputDecoration(labelText: tr(ar,'الديانة (اختياري)','Religion (optional)'))),
+          const SizedBox(height: 14),
           TextField(
               controller: bio,
               maxLines: 3,

@@ -5,9 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'api.dart';
 import 'screens.dart';
 
-const emerald = Color(0xFF123F35);
-const cream = Color(0xFFFAF8F3);
-const gold = Color(0xFFC6A66B);
+const emerald = Color(0xFF44234E);
+const cream = Color(0xFFFFFAF7);
+const gold = Color(0xFFC84578);
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (apiUrl.isEmpty || supabaseUrl.isEmpty || supabaseKey.isEmpty) {
@@ -68,7 +68,7 @@ class _ZwajAppState extends State<ZwajApp> {
                         borderRadius: BorderRadius.circular(15)))),
             navigationBarTheme: const NavigationBarThemeData(
                 backgroundColor: Colors.white,
-                indicatorColor: Color(0xFFDCE9E0))),
+                indicatorColor: Color(0xFFF9EAF1))),
         home: StreamBuilder<AuthState>(
             stream: supabase.auth.onAuthStateChange,
             builder: (context, snapshot) {

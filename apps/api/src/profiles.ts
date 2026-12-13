@@ -11,6 +11,15 @@ const profileSchema=z.object({
   maritalStatus:z.enum(['single','divorced','widowed','other']).default('single'),
   goals:z.string().trim().max(500).default(''),
   interests:z.array(z.string().trim().min(1).max(40)).max(15).default([]),
+  heightCm:z.number().int().min(100).max(230).nullable().optional(),
+  weightKg:z.number().int().min(30).max(300).nullable().optional(),
+  profession:z.string().trim().max(100).nullable().optional(),
+  nationality:country.nullable().optional(),
+  educationLevel:z.enum(['secondary','diploma','bachelor','master','doctorate','other']).nullable().optional(),
+  marriageType:z.enum(['traditional','special_conditions','discuss']).nullable().optional(),
+  acceptsPolygamy:z.enum(['yes','no','discuss']).nullable().optional(),
+  hijabPreference:z.enum(['wears','does_not_wear','prefer_not_to_say']).nullable().optional(),
+  religion:z.string().trim().max(40).nullable().optional(),
   visible:z.boolean().default(true)
 }).strict();
 const prefsSchema=z.object({
@@ -34,12 +43,15 @@ export class ProfileController {
       const interests=JSON.stringify(p.interests);
       const [current]=await tx.execute(sql`select suspended_at,date_format(birth_date,'%Y-%m-%d') as birth_day,gender from profiles where id=${userId} for update`);
       if(!current) await tx.execute(sql`
-        insert into profiles(id,display_name,birth_date,gender,country,city,bio,marital_status,goals,interests,visible)
-        values(${userId},${p.displayName},${p.birthDate},${p.gender},${p.country},${p.city},${p.bio},${p.maritalStatus},${p.goals},${interests},${p.visible})`);
+        insert into profiles(id,display_name,birth_date,gender,country,city,bio,marital_status,goals,interests,visible,height_cm,weight_kg,profession,nationality,education_level,marriage_type,accepts_polygamy,hijab_preference,religion)
+        values(${userId},${p.displayName},${p.birthDate},${p.gender},${p.country},${p.city},${p.bio},${p.maritalStatus},${p.goals},${interests},${p.visible},${p.heightCm??null},${p.weightKg??null},${p.profession??null},${p.nationality??null},${p.educationLevel??null},${p.marriageType??null},${p.acceptsPolygamy??null},${p.gender==='female'?(p.hijabPreference??null):null},${p.religion??null})`);
       else {
         if(current.suspended_at||current.birth_day!==p.birthDate||current.gender!==p.gender) throw new ForbiddenException('Suspended account or identity field change requires support');
         await tx.execute(sql`update profiles set display_name=${p.displayName},country=${p.country},city=${p.city},bio=${p.bio},
-          marital_status=${p.maritalStatus},goals=${p.goals},interests=${interests},visible=${p.visible},updated_at=now(3) where id=${userId}`);
+          marital_status=${p.maritalStatus},goals=${p.goals},interests=${interests},visible=${p.visible},
+          height_cm=${p.heightCm===undefined?sql`height_cm`:p.heightCm},weight_kg=${p.weightKg===undefined?sql`weight_kg`:p.weightKg},profession=${p.profession===undefined?sql`profession`:p.profession},nationality=${p.nationality===undefined?sql`nationality`:p.nationality},
+          education_level=${p.educationLevel===undefined?sql`education_level`:p.educationLevel},marriage_type=${p.marriageType===undefined?sql`marriage_type`:p.marriageType},accepts_polygamy=${p.acceptsPolygamy===undefined?sql`accepts_polygamy`:p.acceptsPolygamy},
+          hijab_preference=${p.gender==='female'?(p.hijabPreference===undefined?sql`hijab_preference`:p.hijabPreference):null},religion=${p.religion===undefined?sql`religion`:p.religion},updated_at=now(3) where id=${userId}`);
       }
       await tx.execute(sql`insert into preferences(user_id) values(${userId}) on duplicate key update user_id=user_id`);
       const [profile]=await tx.execute(sql`select * from profiles where id=${userId}`);
